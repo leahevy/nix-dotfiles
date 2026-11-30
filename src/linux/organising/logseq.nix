@@ -74,6 +74,20 @@ in
       nx.linux.desktop.niri.autostartPrograms = [
         "logseq"
       ];
+
+      nx.linux.desktop.niri.lateWindowRules = [
+        {
+          match = {
+            app-id = "Logseq";
+          };
+          apply = {
+            float = true;
+            workspace = "scratch";
+            width = "1750";
+            height = "1000";
+          };
+        }
+      ];
     };
 
     ifEnabled.linux.desktop.niri.home = config: {
@@ -93,7 +107,6 @@ in
                   app-id = "Logseq";
                 }
               ];
-              open-on-workspace = "scratch";
               open-floating = true;
               open-focused = false;
               block-out-from = "screencast";
