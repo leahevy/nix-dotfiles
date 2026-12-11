@@ -38,9 +38,126 @@ args@{
       default = [ ];
       description = "Additional EVE Online character IDs.";
     };
+    characterDesktopMappings = lib.mkOption {
+      type = lib.types.attrsOf lib.types.int;
+      default = { };
+      description = "Character names mapped to workspace numbers, matched against EVE - <name> window titles.";
+    };
   };
 
   module = {
+    ifEnabled.linux.desktop.niri.linux.enabled =
+      config:
+      let
+        mappings = config.nx.linux.games.eve-online.characterDesktopMappings;
+      in
+      {
+        nx.linux.desktop.niri.lateWindowRules = [
+          {
+            match = {
+              app-id = "steam_app_8500";
+              title = "EVE Launcher";
+            };
+            apply.workspace = "4";
+          }
+          {
+            match = {
+              app-id = "steam_app_8500";
+              title = "EVE";
+            };
+            apply.workspace = "4";
+          }
+        ]
+        ++ lib.mapAttrsToList (name: ws: {
+          match = {
+            app-id = "steam_app_8500";
+            title = "EVE - ${name}";
+          };
+          apply.workspace = toString ws;
+          reapply = true;
+        }) mappings
+        ++ [
+          {
+            match.app-id = "steam_app_8500";
+            apply.workspace = "4";
+          }
+        ];
+      };
+
+    ifEnabled.linux.desktop.niri.home =
+      config:
+      let
+        niriBin =
+          if self.user.isStandalone then
+            pkgs.writeShellScriptBin "niri" ''exec /usr/bin/niri "$@"''
+          else
+            pkgs.niri;
+        eveCharCycleScript =
+          pkgs.writers.writePython3 "eve-char-cycle"
+            {
+              flakeIgnore = [ "E501" ];
+            }
+            ''
+              import json
+              import subprocess
+              import sys
+
+              NIRI = "${niriBin}/bin/niri"
+
+
+              def main():
+                  ws_result = subprocess.run(
+                      [NIRI, "msg", "--json", "workspaces"],
+                      capture_output=True, text=True,
+                  )
+                  ws_idx = {}
+                  if ws_result.returncode == 0:
+                      for ws in json.loads(ws_result.stdout):
+                          ws_idx[ws["id"]] = ws["idx"]
+                  result = subprocess.run(
+                      [NIRI, "msg", "--json", "windows"],
+                      capture_output=True, text=True,
+                  )
+                  if result.returncode != 0:
+                      sys.exit(1)
+                  windows = [
+                      w for w in json.loads(result.stdout)
+                      if w.get("app_id") == "steam_app_8500" and w.get("title") != "EVE Launcher"
+                  ]
+                  if not windows:
+                      sys.exit(0)
+                  windows.sort(key=lambda w: ws_idx.get(w.get("workspace_id"), 9999))
+                  focused_idx = next(
+                      (i for i, w in enumerate(windows) if w.get("is_focused")), -1,
+                  )
+                  next_idx = (focused_idx + 1) % len(windows)
+                  subprocess.run(
+                      [NIRI, "msg", "action", "focus-window",
+                       "--id", str(windows[next_idx]["id"])],
+                  )
+
+
+              if __name__ == "__main__":
+                  main()
+            '';
+      in
+      {
+        programs.niri.settings = {
+          window-rules = [
+            {
+              matches = [ { app-id = "^steam_app_8500$"; } ];
+              open-focused = false;
+            }
+          ];
+          binds = with config.lib.niri.actions; {
+            "Mod+A" = {
+              action = spawn "${eveCharCycleScript}";
+              hotkey-overlay.title = "EVE:Cycle Characters";
+            };
+          };
+        };
+      };
+
     enabled =
       config:
       let
