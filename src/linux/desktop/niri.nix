@@ -230,6 +230,11 @@ args@{
       type = lib.types.str;
       default = "unravel";
     };
+    disableWorkspaceSwitchAnimation = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Disable the workspace-switch animation in niri.";
+    };
     disableNewAppSwitcher = lib.mkOption {
       type = lib.types.bool;
       default = true;
@@ -3221,6 +3226,7 @@ args@{
               slowdown = 2.5;
 
               workspace-switch = {
+                enable = !(self.options config).disableWorkspaceSwitchAnimation;
                 kind = {
                   spring = {
                     damping-ratio = 1.0;
