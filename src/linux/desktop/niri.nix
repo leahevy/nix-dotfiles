@@ -54,6 +54,11 @@ args@{
               default = false;
               description = "Skip generating a corresponding static niri window rule.";
             };
+            reapply = lib.mkOption {
+              type = lib.types.bool;
+              default = false;
+              description = "When true, the rule fires on every match and does not mark the window as handled.";
+            };
             apply = {
               float = lib.mkOption {
                 type = lib.types.nullOr lib.types.bool;
@@ -922,11 +927,15 @@ args@{
                       if "WindowOpenedOrChanged" in event:
                           win = event["WindowOpenedOrChanged"]["window"]
                           wid = win["id"]
-                          if wid in handled:
-                              continue
                           app_id = win.get("app_id", "")
                           title = win.get("title", "")
                           is_floating = win.get("is_floating", False)
+                          if wid in handled:
+                              for rule in rules:
+                                  if rule.get("reapply", False) and matches(rule, app_id, title, is_floating):
+                                      apply_rule(rule, wid, app_id, title, is_floating)
+                                      break
+                              continue
                           for rule in rules:
                               if matches(rule, app_id, title, is_floating):
                                   apply_rule(rule, wid, app_id, title, is_floating)
