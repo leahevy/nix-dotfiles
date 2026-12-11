@@ -500,6 +500,32 @@ let
         ".local/share/elisa"
       ];
       filesToPersist = [ ".config/elisarc" ];
+      journalPatternsToIgnore = [
+        {
+          tag = "elisa";
+          string = "Unsupported option 'foreign_keys = ON'";
+          user = true;
+          unitless = true;
+        }
+        {
+          tag = "elisa";
+          string = "Unsupported option 'locking_mode = EXCLUSIVE'";
+          user = true;
+          unitless = true;
+        }
+        {
+          tag = "elisa";
+          string = ''Couldn't write ".*elisarc"'';
+          user = true;
+          unitless = true;
+        }
+        {
+          tag = "elisa";
+          string = ''Couldn't write to config: ".*elisarc"'';
+          user = true;
+          unitless = true;
+        }
+      ];
     };
     emailClient = mkKdeProgram { name = "kmail"; };
     calendar = mkKdeProgram { name = "korganizer"; };
