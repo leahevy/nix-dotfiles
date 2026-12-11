@@ -289,7 +289,7 @@ args@{
     };
     deactivateUnfocusedWindows = lib.mkOption {
       type = lib.types.bool;
-      default = true;
+      default = false;
     };
     displayModes = lib.mkOption {
       type = lib.types.submodule {
