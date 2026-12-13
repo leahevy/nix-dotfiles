@@ -120,7 +120,7 @@ args@{
                   )
                   if result.returncode != 0:
                       sys.exit(1)
-                  all_eve = [w for w in json.loads(result.stdout) if w.get("app_id") == "steam_app_8500"]
+                  all_eve = [w for w in json.loads(result.stdout) if w.get("app_id") == "steam_app_8500" and w.get("title")]
                   char_windows = [w for w in all_eve if w.get("title") != "EVE Launcher"]
                   windows = char_windows if char_windows else all_eve
                   if not windows:
