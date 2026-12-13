@@ -120,10 +120,9 @@ args@{
                   )
                   if result.returncode != 0:
                       sys.exit(1)
-                  windows = [
-                      w for w in json.loads(result.stdout)
-                      if w.get("app_id") == "steam_app_8500" and w.get("title") != "EVE Launcher"
-                  ]
+                  all_eve = [w for w in json.loads(result.stdout) if w.get("app_id") == "steam_app_8500"]
+                  char_windows = [w for w in all_eve if w.get("title") != "EVE Launcher"]
+                  windows = char_windows if char_windows else all_eve
                   if not windows:
                       sys.exit(0)
                   windows.sort(key=lambda w: ws_idx.get(w.get("workspace_id"), 9999))
