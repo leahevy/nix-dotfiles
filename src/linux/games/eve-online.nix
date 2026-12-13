@@ -105,7 +105,24 @@ args@{
               NIRI = "${niriBin}/bin/niri"
 
 
+              def focus_window(wid):
+                  subprocess.run([NIRI, "msg", "action", "focus-window", "--id", str(wid)])
+
+
               def main():
+                  launcher_mode = "--launcher" in sys.argv
+                  result = subprocess.run(
+                      [NIRI, "msg", "--json", "windows"],
+                      capture_output=True, text=True,
+                  )
+                  if result.returncode != 0:
+                      sys.exit(1)
+                  all_eve = [w for w in json.loads(result.stdout) if w.get("app_id") == "steam_app_8500" and w.get("title")]
+                  if launcher_mode:
+                      launcher = next((w for w in all_eve if w.get("title") == "EVE Launcher"), None)
+                      if launcher:
+                          focus_window(launcher["id"])
+                      sys.exit(0)
                   ws_result = subprocess.run(
                       [NIRI, "msg", "--json", "workspaces"],
                       capture_output=True, text=True,
@@ -114,13 +131,6 @@ args@{
                   if ws_result.returncode == 0:
                       for ws in json.loads(ws_result.stdout):
                           ws_idx[ws["id"]] = ws["idx"]
-                  result = subprocess.run(
-                      [NIRI, "msg", "--json", "windows"],
-                      capture_output=True, text=True,
-                  )
-                  if result.returncode != 0:
-                      sys.exit(1)
-                  all_eve = [w for w in json.loads(result.stdout) if w.get("app_id") == "steam_app_8500" and w.get("title")]
                   char_windows = [w for w in all_eve if w.get("title") != "EVE Launcher"]
                   windows = char_windows if char_windows else all_eve
                   if not windows:
@@ -130,10 +140,7 @@ args@{
                       (i for i, w in enumerate(windows) if w.get("is_focused")), -1,
                   )
                   next_idx = (focused_idx + 1) % len(windows)
-                  subprocess.run(
-                      [NIRI, "msg", "action", "focus-window",
-                       "--id", str(windows[next_idx]["id"])],
-                  )
+                  focus_window(windows[next_idx]["id"])
 
 
               if __name__ == "__main__":
@@ -152,6 +159,10 @@ args@{
             "Mod+A" = {
               action = spawn "${eveCharCycleScript}";
               hotkey-overlay.title = "EVE:Cycle Characters";
+            };
+            "Mod+Shift+A" = {
+              action = spawn-sh "${eveCharCycleScript} --launcher";
+              hotkey-overlay.title = "EVE:Launcher";
             };
           };
         };
