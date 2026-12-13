@@ -30,6 +30,9 @@ args@{
   settings = {
     withWayland = false;
     dataPath = null;
+    usePinnedProtonGE = true;
+    pinnedNixpkgsProtonGERev = "9aa1957a97793db1ac0df0b9f6a9d1da286a24f9";
+    pinnedNixpkgsProtonGEHash = "sha256-IZIoFLlkJAW0aMWocIJ99SocfGk1WFrUiDZCH1UdUe0=";
   };
 
   module = {
@@ -169,6 +172,11 @@ args@{
       let
         withWayland = self.settings.withWayland;
         dataPath = self.settings.dataPath;
+        pinnedProtonGEPkg =
+          (import (builtins.fetchTarball {
+            url = "https://github.com/NixOS/nixpkgs/archive/${self.settings.pinnedNixpkgsProtonGERev}.tar.gz";
+            sha256 = self.settings.pinnedNixpkgsProtonGEHash;
+          }) { system = pkgs.stdenv.hostPlatform.system; }).proton-ge-bin;
 
         wrapSteamBinary =
           pkg: binaryName:
@@ -217,8 +225,8 @@ args@{
           localNetworkGameTransfers.openFirewall = true;
           gamescopeSession.enable = true;
 
-          extraCompatPackages = with pkgs; [
-            proton-ge-bin
+          extraCompatPackages = [
+            (if self.settings.usePinnedProtonGE then pinnedProtonGEPkg else pkgs.proton-ge-bin)
           ];
         };
 
