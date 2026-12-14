@@ -52,6 +52,7 @@ args@{
         mappings = config.nx.linux.games.eve-online.characterDesktopMappings;
       in
       {
+        nx.linux.desktop-modules.swaynotificationcenter.dndAppIds = [ "steam_app_8500" ];
         nx.linux.desktop.niri.lateWindowRules = [
           {
             match = {

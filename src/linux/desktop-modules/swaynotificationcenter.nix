@@ -13,6 +13,14 @@ args@{
   group = "desktop-modules";
   input = "linux";
 
+  options = {
+    dndAppIds = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = "App-ids that automatically enable DnD while focused.";
+    };
+  };
+
   module = {
     linux.enabled = config: {
       nx.linux.desktop.common.graphicalSessionServices = [ "swaync" ];
@@ -70,6 +78,10 @@ args@{
 
           set -euo pipefail
 
+          if [ -f "''${XDG_RUNTIME_DIR:-/tmp}/swaync-auto-dnd-active" ]; then
+            exit 0
+          fi
+
           current_state=$(swaync-client -D)
 
           if [ "$current_state" = "true" ]; then
@@ -92,6 +104,9 @@ args@{
               validation = { inherit config; };
             }}
             sleep 5
+            if [ -f "''${XDG_RUNTIME_DIR:-/tmp}/swaync-auto-dnd-active" ]; then
+              exit 0
+            fi
             current_state=$(swaync-client -D)
             if [ "$current_state" = "false" ]; then
               swaync-client -d > /dev/null 2>&1
@@ -352,5 +367,215 @@ args@{
         };
       };
     };
+
+    ifEnabled.linux.desktop.niri.home =
+      {
+        config,
+        dndAppIds,
+        ...
+      }:
+      let
+        niriBin =
+          if self.user.isStandalone then
+            pkgs.writeShellScriptBin "niri" ''exec /usr/bin/niri "$@"''
+          else
+            pkgs.niri;
+        dndAppIdsJson = pkgs.writeText "swaync-dnd-app-ids.json" (builtins.toJSON dndAppIds);
+        autoDndScript =
+          pkgs.writers.writePython3 "swaync-auto-dnd"
+            {
+              flakeIgnore = [ "E501" ];
+            }
+            ''
+              import json
+              import logging
+              import subprocess
+              import sys
+              import time
+
+              import os
+
+              NIRI = "${niriBin}/bin/niri"
+              SWAYNC = "${pkgs.swaynotificationcenter}/bin/swaync-client"
+              ACTIVE_FLAG = os.path.join(
+                  os.environ.get("XDG_RUNTIME_DIR") or "/tmp",
+                  "swaync-auto-dnd-active",
+              )
+              logging.basicConfig(
+                  level=logging.INFO,
+                  format="%(asctime)s %(levelname)s %(message)s",
+                  datefmt="%H:%M:%S",
+              )
+              log = logging.getLogger("swaync-auto-dnd")
+
+
+              def wait_for_niri(timeout=30):
+                  deadline = time.monotonic() + timeout
+                  attempt = 0
+                  while time.monotonic() < deadline:
+                      attempt += 1
+                      r = subprocess.run(
+                          [NIRI, "msg", "--json", "outputs"],
+                          capture_output=True, text=True,
+                      )
+                      if r.returncode == 0:
+                          try:
+                              if len(json.loads(r.stdout)) > 0:
+                                  log.info("niri ready after %d attempt(s)", attempt)
+                                  return True
+                          except json.JSONDecodeError:
+                              pass
+                      log.info(
+                          "waiting for niri (attempt %d, %.0fs remaining)",
+                          attempt, deadline - time.monotonic(),
+                      )
+                      time.sleep(1)
+                  return False
+
+
+              def load_app_ids():
+                  with open("${dndAppIdsJson}") as f:
+                      return set(json.load(f))
+
+
+              def get_dnd_state():
+                  r = subprocess.run([SWAYNC, "-D"], capture_output=True, text=True)
+                  if r.returncode == 0:
+                      return r.stdout.strip() == "true"
+                  return None
+
+
+              def main():
+                  dnd_app_ids = load_app_ids()
+                  log.info("started, DnD app-ids: %s", sorted(dnd_app_ids))
+                  if not dnd_app_ids:
+                      log.info("no DnD app-ids configured, exiting")
+                      sys.exit(0)
+
+                  if not wait_for_niri():
+                      log.error("niri not ready after 30s, exiting")
+                      sys.exit(1)
+
+                  r = subprocess.run(
+                      [NIRI, "msg", "--json", "windows"],
+                      capture_output=True, text=True,
+                  )
+                  windows_by_id = {}
+                  if r.returncode == 0:
+                      try:
+                          windows_by_id = {w["id"]: w for w in json.loads(r.stdout)}
+                      except (json.JSONDecodeError, KeyError):
+                          pass
+
+                  saved_state = None
+
+                  proc = subprocess.Popen(
+                      [NIRI, "msg", "--json", "event-stream"],
+                      stdout=subprocess.PIPE,
+                      text=True,
+                  )
+
+                  for line in proc.stdout:
+                      try:
+                          event = json.loads(line)
+                      except json.JSONDecodeError:
+                          continue
+
+                      if "WindowsChanged" in event:
+                          windows_by_id = {
+                              w["id"]: w for w in event["WindowsChanged"]["windows"]
+                          }
+
+                      elif "WindowOpenedOrChanged" in event:
+                          w = event["WindowOpenedOrChanged"]["window"]
+                          windows_by_id[w["id"]] = w
+
+                      elif "WindowClosed" in event:
+                          windows_by_id.pop(event["WindowClosed"]["id"], None)
+
+                      elif "WindowFocusChanged" in event:
+                          wid = event["WindowFocusChanged"].get("id")
+                          app_id = None
+                          if wid is not None:
+                              window = windows_by_id.get(wid)
+                              app_id = window.get("app_id") if window else None
+
+                          in_dnd = app_id in dnd_app_ids if app_id else False
+                          in_session = saved_state is not None
+
+                          if in_dnd and not in_session:
+                              saved_state = get_dnd_state()
+                              log.info(
+                                  "entering DnD session for app-id %s"
+                                  " (saved user state: %s)",
+                                  app_id, saved_state,
+                              )
+                              try:
+                                  open(ACTIVE_FLAG, "w").close()
+                              except OSError:
+                                  pass
+                              state = get_dnd_state()
+                              if state is not True:
+                                  subprocess.run([SWAYNC, "-d"], capture_output=True)
+                          elif in_dnd and in_session:
+                              state = get_dnd_state()
+                              if state is not True:
+                                  log.info(
+                                      "re-enforcing DnD for app-id %s",
+                                      app_id,
+                                  )
+                                  subprocess.run([SWAYNC, "-d"], capture_output=True)
+                          elif not in_dnd and in_session:
+                              restore_to = saved_state
+                              saved_state = None
+                              try:
+                                  os.unlink(ACTIVE_FLAG)
+                              except OSError:
+                                  pass
+                              state = get_dnd_state()
+                              log.info(
+                                  "leaving DnD session (focused: %s),"
+                                  " restoring user state: %s",
+                                  app_id, restore_to,
+                              )
+                              if restore_to and state is not True:
+                                  subprocess.run([SWAYNC, "-d"], capture_output=True)
+                              elif not restore_to and state is True:
+                                  subprocess.run([SWAYNC, "-d"], capture_output=True)
+
+                  try:
+                      os.unlink(ACTIVE_FLAG)
+                  except OSError:
+                      pass
+                  log.error("event stream ended unexpectedly")
+                  sys.exit(1)
+
+
+              if __name__ == "__main__":
+                  main()
+            '';
+      in
+      lib.mkIf (dndAppIds != [ ]) {
+        systemd.user.services.swaync-auto-dnd = {
+          Unit = {
+            Description = "swaync auto DnD for focused app-ids";
+            PartOf = [ "graphical-session.target" ];
+            After = [
+              "graphical-session.target"
+              "swaync.service"
+            ];
+            StartLimitIntervalSec = 0;
+          };
+          Service = {
+            ExecStart = "${autoDndScript}";
+            Restart = "always";
+            RestartSec = "2s";
+            Type = "simple";
+          };
+          Install = {
+            WantedBy = [ "graphical-session.target" ];
+          };
+        };
+      };
   };
 }
