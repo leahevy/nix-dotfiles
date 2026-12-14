@@ -41,6 +41,11 @@ args@{
           user = true;
           unitless = true;
         }
+        {
+          string = "xwayland-satellite.*Got empty selection target list, trying again";
+          user = true;
+          unitless = true;
+        }
       ];
     };
 
