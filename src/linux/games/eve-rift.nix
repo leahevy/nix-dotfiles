@@ -129,35 +129,73 @@ in
       };
     };
 
-    home = config: {
-      home.packages = [
-        eveRift
-        pkgs.xwininfo
-        pkgs.xprop
-      ];
-
-      xdg.dataFile."icons/hicolor/256x256/apps/eve-rift.png".source = icon;
-
-      xdg.dataFile."applications/dev.nohus.rift.window.desktop".text = ''
-        [Desktop Entry]
-        Hidden=true
-      '';
-
-      xdg.desktopEntries.eve-rift = {
-        name = "RIFT Intel Fusion Tool";
-        exec = "${eveRift}/bin/eve-rift %U";
-        icon = "eve-rift";
-        terminal = false;
-        categories = [ "Game" ];
-        settings.StartupWMClass = "dev-nohus-rift-MainKt";
-      };
-
-      home.persistence."${self.persist}" = {
-        directories = [
-          ".config/RIFT"
-          ".cache/RIFT"
+    home =
+      config:
+      let
+        prefixPath = config.nx.linux.games.eve-online.prefixPath;
+        resolvedPrefix =
+          if lib.hasPrefix "~/" prefixPath then
+            "${self.user.home}${lib.removePrefix "~" prefixPath}"
+          else
+            prefixPath;
+        eveLogsDir = "${resolvedPrefix}/drive_c/${config.nx.linux.games.eve-online.eveLogsPath}";
+        eveLauncherLogsDir = "${resolvedPrefix}/drive_c/${config.nx.linux.games.eve-online.eveLauncherLogsPath}";
+        eveSettingsDir = "${resolvedPrefix}/drive_c/${config.nx.linux.games.eve-online.eveSettingsPath}/${config.nx.linux.games.eve-online.eveSettingsDirName}";
+        eveSharedCacheDir = "${resolvedPrefix}/drive_c/${config.nx.linux.games.eve-online.eveDataPath}";
+        configuredEveRift = pkgs.writeShellScriptBin "eve-rift" ''
+          set -euo pipefail
+          settingsFile="${self.user.home}/.config/RIFT/settings.json"
+          mkdir -p "${self.user.home}/.config/RIFT"
+          if [ ! -f "$settingsFile" ]; then
+            ${pkgs.jq}/bin/jq -n \
+              --arg a "${eveLogsDir}" \
+              --arg b "${eveLauncherLogsDir}" \
+              --arg c "${eveSettingsDir}" \
+              --arg d "${eveSharedCacheDir}" \
+              '{eveLogsDirectory: $a, launcherLogsDirectory: $b, eveSettingsDirectory: $c, eveSharedCacheDirectory: $d}' > "$settingsFile"
+          else
+            if tmp=$(${pkgs.jq}/bin/jq \
+              --arg a "${eveLogsDir}" \
+              --arg b "${eveLauncherLogsDir}" \
+              --arg c "${eveSettingsDir}" \
+              --arg d "${eveSharedCacheDir}" \
+              '.eveLogsDirectory = $a | .launcherLogsDirectory = $b | .eveSettingsDirectory = $c | .eveSharedCacheDirectory = $d' \
+              "$settingsFile"); then
+              printf '%s\n' "$tmp" > "$settingsFile"
+            fi
+          fi
+          exec ${eveRift}/bin/eve-rift "$@"
+        '';
+      in
+      {
+        home.packages = [
+          configuredEveRift
+          pkgs.xwininfo
+          pkgs.xprop
         ];
+
+        xdg.dataFile."icons/hicolor/256x256/apps/eve-rift.png".source = icon;
+
+        xdg.dataFile."applications/dev.nohus.rift.window.desktop".text = ''
+          [Desktop Entry]
+          Hidden=true
+        '';
+
+        xdg.desktopEntries.eve-rift = {
+          name = "RIFT Intel Fusion Tool";
+          exec = "${configuredEveRift}/bin/eve-rift %U";
+          icon = "eve-rift";
+          terminal = false;
+          categories = [ "Game" ];
+          settings.StartupWMClass = "dev-nohus-rift-MainKt";
+        };
+
+        home.persistence."${self.persist}" = {
+          directories = [
+            ".config/RIFT"
+            ".cache/RIFT"
+          ];
+        };
       };
-    };
   };
 }

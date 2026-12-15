@@ -44,20 +44,46 @@ in
       };
     };
 
-    home = config: {
-      home.packages = [ eveSettingsManager ];
+    home =
+      config:
+      let
+        prefixPath = config.nx.linux.games.eve-online.prefixPath;
+        resolvedPrefix =
+          if lib.hasPrefix "~/" prefixPath then
+            "${self.user.home}${lib.removePrefix "~" prefixPath}"
+          else
+            prefixPath;
+        eveSettingsPath = config.nx.linux.games.eve-online.eveSettingsPath;
+        customEveFolder = "${resolvedPrefix}/drive_c/${eveSettingsPath}";
+        configuredEveSettingsManager = pkgs.writeShellScriptBin "eve-settings-manager" ''
+          set -euo pipefail
+          configDir="${self.user.home}/.config/eve-settings-manager"
+          configFile="$configDir/config.json"
+          mkdir -p "$configDir"
+          if [ ! -f "$configFile" ]; then
+            ${pkgs.jq}/bin/jq -n --arg v "${customEveFolder}" '{customEveFolder: $v}' > "$configFile"
+          else
+            if tmp=$(${pkgs.jq}/bin/jq --arg v "${customEveFolder}" '.customEveFolder = $v' "$configFile"); then
+              printf '%s\n' "$tmp" > "$configFile"
+            fi
+          fi
+          exec ${eveSettingsManager}/bin/eve-settings-manager "$@"
+        '';
+      in
+      {
+        home.packages = [ configuredEveSettingsManager ];
 
-      xdg.desktopEntries.eve-settings-manager = {
-        name = "EVE Settings Manager";
-        exec = "${eveSettingsManager}/bin/eve-settings-manager %U";
-        icon = "${icon}";
-        terminal = false;
-        categories = [ "Game" ];
-      };
+        xdg.desktopEntries.eve-settings-manager = {
+          name = "EVE Settings Manager";
+          exec = "${configuredEveSettingsManager}/bin/eve-settings-manager %U";
+          icon = "${icon}";
+          terminal = false;
+          categories = [ "Game" ];
+        };
 
-      home.persistence."${self.persist}" = {
-        directories = [ ".config/eve-settings-manager" ];
+        home.persistence."${self.persist}" = {
+          directories = [ ".config/eve-settings-manager" ];
+        };
       };
-    };
   };
 }
