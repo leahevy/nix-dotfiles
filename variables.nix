@@ -46,6 +46,7 @@
     "claude-code"
     "beeper"
     "proton-ge-bin"
+    "umu-launcher"
   ];
   unstableLinuxPackages = [ ];
   unstableDarwinPackages = [ ];
