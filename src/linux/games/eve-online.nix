@@ -359,6 +359,20 @@ in
             exit 1
           fi
 
+          ${lib.optionalString (mainCharacterId != null || mainAccountId != null) ''
+            backupDir="${self.user.home}/.local/share/eve-settings-backup"
+            mkdir -p "$backupDir"
+            backupFile="$backupDir/$(date '+%Y-%m-%d_%H-%M-%S').zip"
+            mapfile -t backupFiles < <(find "$profileDir" -maxdepth 1 -regextype posix-extended -regex '.*/core_(char|user)_[0-9]+\.dat')
+            if [ "''${#backupFiles[@]}" -gt 0 ]; then
+              ${pkgs.zip}/bin/zip -j "$backupFile" "''${backupFiles[@]}" > /dev/null
+              printf 'Backup created: %s\n' "$backupFile"
+              while IFS= read -r old; do
+                rm -f "$old"
+              done < <(ls -1t "$backupDir"/*.zip 2>/dev/null | tail -n +11)
+            fi
+          ''}
+
           ${lib.optionalString (mainCharacterId != null) ''
             charSrc="$profileDir/core_char_${mainCharacterId}.dat"
             if [ ! -f "$charSrc" ]; then
@@ -519,9 +533,10 @@ in
         ...
       }:
       {
-        home.persistence."${self.persist}".directories = lib.optional (lib.hasPrefix "~/" prefixPath) (
-          lib.removePrefix "~/" prefixPath
-        );
+        home.persistence."${self.persist}".directories = [
+          ".local/share/eve-settings-backup"
+        ]
+        ++ lib.optional (lib.hasPrefix "~/" prefixPath) (lib.removePrefix "~/" prefixPath);
       };
 
     enabled =
