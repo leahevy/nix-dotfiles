@@ -32,6 +32,12 @@ args@{
           user = true;
           unitless = true;
         }
+        {
+          tag = "fuzzel-original";
+          string = "png: libpng: iCCP: profile 'ICC Profile': 'GRAY': Gray color space not permitted on RGB PNG";
+          user = true;
+          unitless = true;
+        }
       ];
     };
 
