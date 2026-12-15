@@ -19,6 +19,7 @@ args@{
         utils = true;
         common = true;
         game-quirks = true;
+        umu = true;
       };
       graphics = {
         opengl = true;
@@ -36,7 +37,6 @@ args@{
       torchlightII = false;
     };
     additionalGameStateDirs = [ ];
-    withUmu = true;
     portsPerGame = {
       torchlightII = {
         tcp = [ 4549 ];
@@ -197,11 +197,6 @@ args@{
           ]
           ++ lib.optionals self.settings.games.torchlightII [
             ".local/share/Runic Games/Torchlight 2"
-          ]
-          ++ lib.optionals self.settings.withUmu [
-            ".local/share/umu"
-            ".cache/umu"
-            ".cache/umu-protonfixes"
           ]
           ++ self.settings.additionalGameStateDirs;
         };
