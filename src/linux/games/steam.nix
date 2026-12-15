@@ -66,6 +66,16 @@ args@{
     };
 
     enabled = config: {
+      nx.flakeInputs.extra = lib.mkIf self.settings.usePinnedProtonGE [
+        {
+          name = "nixpkgs-proton-ge-pin";
+          source = builtins.fetchTarball {
+            url = "https://github.com/NixOS/nixpkgs/archive/${self.settings.pinnedNixpkgsProtonGERev}.tar.gz";
+            sha256 = self.settings.pinnedNixpkgsProtonGEHash;
+          };
+        }
+      ];
+
       nx.linux.desktop.niri.autoTiler.ignoredAppIds = [ "steam" ];
 
       nx.linux.desktop.niri.lateWindowRules = [
