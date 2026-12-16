@@ -132,15 +132,24 @@ in
       default = { };
       description = "Character names mapped to workspace numbers, matched against EVE - <name> window titles.";
     };
+    autostart = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Autostart EVE Online launcher on login, skipping launch if not yet installed.";
+    };
   };
 
   module = {
     ifEnabled.linux.desktop.niri.linux.enabled =
       config:
       let
-        mappings = config.nx.linux.games.eve-online.characterDesktopMappings;
+        eveOpts = config.nx.linux.games.eve-online;
+        mappings = eveOpts.characterDesktopMappings;
       in
       {
+        nx.linux.desktop.niri.autostartPrograms = lib.optionals eveOpts.autostart [
+          "eve-online-ifinstalled"
+        ];
         nx.linux.desktop-modules.swaynotificationcenter.dndAppIds = [ "steam_app_8500" ];
         nx.linux.desktop.niri.lateWindowRules = [
           {
@@ -498,10 +507,17 @@ in
           rm -rf "$WINEPREFIX/drive_c"
           printf 'Prefix reset. Run eve-online to reinstall.\n'
         '';
+        ifInstalledScript = pkgs.writeShellScriptBin "eve-online-ifinstalled" ''
+          if [ ! -f "${resolvedPrefix}/drive_c/users/steamuser/AppData/Local/eve-online/eve-online.exe" ]; then
+            exit 0
+          fi
+          exec ${launcherScript}/bin/eve-online "$@"
+        '';
       in
       {
         home.packages = [
           launcherScript
+          ifInstalledScript
           resetPrefixScript
           migrateSettingsScript
           syncSettingsScript
