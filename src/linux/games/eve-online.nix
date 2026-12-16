@@ -277,6 +277,7 @@ in
         launcherDownloadUrl,
         mainCharacterId,
         mainAccountId,
+        autostart,
         launcherHash,
         usePinnedProtonGE,
         pinnedNixpkgsProtonGERev,
@@ -517,11 +518,11 @@ in
       {
         home.packages = [
           launcherScript
-          ifInstalledScript
           resetPrefixScript
           migrateSettingsScript
           syncSettingsScript
-        ];
+        ]
+        ++ lib.optional autostart ifInstalledScript;
         xdg.dataFile."icons/hicolor/256x256/apps/eve-online.png".source = icon;
         xdg.dataFile."icons/hicolor/256x256/apps/eve-online-sync.png".source = iconSync;
         xdg.desktopEntries = {
