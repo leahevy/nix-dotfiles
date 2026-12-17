@@ -70,18 +70,14 @@
           };
         };
         nvim = {
-          nixvim = {
-            withData = true;
-          };
+          nixvim = true;
           mcp-server = true;
         };
         nvim-modules = {
           obsidian = {
             wikiPath = "~/obsidian";
           };
-          auto-save = {
-            withData = true;
-          };
+          auto-save = true;
         };
         browser = {
           firefox = {

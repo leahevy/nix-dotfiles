@@ -82,9 +82,7 @@
         };
         games = {
           controller = true;
-          steam = {
-            dataPath = "/data/steam";
-          };
+          steam = true;
         };
         power = {
           modes = {
