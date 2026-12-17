@@ -392,7 +392,7 @@ in
             backupDir="${self.user.home}/.local/share/eve-settings-backup"
             mkdir -p "$backupDir"
             backupFile="$backupDir/$(date '+%Y-%m-%d_%H-%M-%S').zip"
-            mapfile -t backupFiles < <(find "$profileDir" -maxdepth 1 -regextype posix-extended -regex '.*/core_(char|user)_[0-9]+\.dat')
+            mapfile -t backupFiles < <(find "$profileDir" -maxdepth 1 \( -regextype posix-extended -regex '.*/core_(char|user)_[0-9]+\.dat' -o -name 'core_public__.yaml' \))
             if [ "''${#backupFiles[@]}" -gt 0 ]; then
               ${pkgs.zip}/bin/zip -j "$backupFile" "''${backupFiles[@]}" > /dev/null
               printf 'Backup created: %s\n' "$backupFile"
@@ -491,7 +491,7 @@ in
             exit 1
           fi
 
-          count=$(find "$srcDir" -maxdepth 1 -name '*.dat' | wc -l)
+          count=$(find "$srcDir" -maxdepth 1 \( -name '*.dat' -o -name 'core_public__.yaml' \) | wc -l)
           if [ "$count" -eq 0 ]; then
             printf 'No .dat files found in source: %s\n' "$srcDir"
             exit 1
@@ -516,11 +516,11 @@ in
           copied=0
           while IFS= read -r f; do
             base=$(basename "$f")
-            [[ "$base" =~ ^core_(char|user)_[0-9]+\.dat$ ]] || continue
+            [[ "$base" =~ ^core_(char|user)_[0-9]+\.dat$|^core_public__\.yaml$ ]] || continue
             printf 'Copying %s\n' "$base"
             cp -f "$f" "$destDir/"
             copied=$((copied + 1))
-          done < <(find "$srcDir" -maxdepth 1 -name '*.dat')
+          done < <(find "$srcDir" -maxdepth 1 \( -name '*.dat' -o -name 'core_public__.yaml' \))
           printf 'Migrated %s .dat file(s) to %s\n' "$copied" "$destDir"
         '';
         resetPrefixScript = pkgs.writeShellScriptBin "eve-online-reset-prefix" ''
