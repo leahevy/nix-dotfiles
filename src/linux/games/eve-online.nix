@@ -311,6 +311,25 @@ in
         };
         launcherScript = pkgs.writeShellScriptBin "eve-online" ''
           set -euo pipefail
+          ${lib.optionalString (!(lib.hasPrefix (self.user.home + "/") resolvedPrefix)) ''
+            _data_root=$(printf '%s' "${resolvedPrefix}" | ${pkgs.coreutils}/bin/cut -d/ -f1-2)
+            if [ ! -d "$_data_root" ]; then
+              printf 'ERROR: data root does not exist: %s\n' "$_data_root" >&2
+              exit 1
+            fi
+            if [ -z "$(${pkgs.coreutils}/bin/ls -A "$_data_root" 2>/dev/null)" ]; then
+              printf 'ERROR: data root is empty (drive not ready?): %s\n' "$_data_root" >&2
+              exit 1
+            fi
+            _check_dir="${resolvedPrefix}"
+            while [ ! -d "$_check_dir" ] && [ "$_check_dir" != "/" ] && [ -n "$_check_dir" ]; do
+              _check_dir=$(${pkgs.coreutils}/bin/dirname "$_check_dir")
+            done
+            if [ ! -w "$_check_dir" ]; then
+              printf 'ERROR: cannot write to %s\n' "$_check_dir" >&2
+              exit 1
+            fi
+          ''}
           WINEPREFIX="${resolvedPrefix}"
           PROTONPATH="${protonPkg.steamcompattool}"
           GAMEID="umu-8500"
@@ -555,11 +574,19 @@ in
         prefixPath,
         ...
       }:
+      let
+        resolvedPrefixIntegrated =
+          if lib.hasPrefix "~/" prefixPath then
+            "${self.user.home}${lib.removePrefix "~" prefixPath}"
+          else
+            prefixPath;
+        isHomePrefixPath = lib.hasPrefix (self.user.home + "/") resolvedPrefixIntegrated;
+      in
       {
         home.persistence."${self.persist}".directories = [
           ".local/share/eve-settings-backup"
         ]
-        ++ lib.optional (lib.hasPrefix "~/" prefixPath) (lib.removePrefix "~/" prefixPath);
+        ++ lib.optional isHomePrefixPath (lib.removePrefix (self.user.home + "/") resolvedPrefixIntegrated);
       };
 
     enabled =
