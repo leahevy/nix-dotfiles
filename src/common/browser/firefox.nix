@@ -1670,7 +1670,7 @@ in
               "dbus-user.talk org.freedesktop.Notifications"
             ];
             luksDataDriveEnabled = self.linux.isModuleEnabled "storage.luks-data-drive";
-            luksMountPoint = (self.linux.getModuleConfig "storage.luks-data-drive").mountpoint;
+            luksMountPoint = config.nx.linux.storage."luks-data-drive".mountpoint;
             userDirRules =
               prefix:
               (map (e: "${prefix} ${home}/${e.dir}") resolvedDirs)

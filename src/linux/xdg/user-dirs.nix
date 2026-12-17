@@ -56,7 +56,7 @@ args@{
         }
       else
         let
-          mountPoint = (self.linux.getModuleConfig "storage.luks-data-drive").mountpoint;
+          mountPoint = config.nx.linux.storage."luks-data-drive".mountpoint;
         in
         {
           home.file =
