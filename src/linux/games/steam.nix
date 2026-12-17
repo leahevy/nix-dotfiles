@@ -29,7 +29,7 @@ args@{
 
   settings = {
     withWayland = false;
-    dataPath = null;
+    dataSubPath = "steam-data";
     usePinnedProtonGE = true;
     pinnedNixpkgsProtonGERev = "9aa1957a97793db1ac0df0b9f6a9d1da286a24f9";
     pinnedNixpkgsProtonGEHash = "sha256-IZIoFLlkJAW0aMWocIJ99SocfGk1WFrUiDZCH1UdUe0=";
@@ -138,7 +138,6 @@ args@{
       config:
       let
         withWayland = self.settings.withWayland;
-        usesDataPath = self.settings.dataPath != null;
       in
       {
         home.packages = with pkgs; [
@@ -151,11 +150,7 @@ args@{
         ];
 
         home.sessionVariables = {
-          STEAM_EXTRA_COMPAT_TOOLS_PATHS =
-            if usesDataPath then
-              "${self.settings.dataPath}/.steam/root/compatibilitytools.d"
-            else
-              "$HOME/.steam/root/compatibilitytools.d";
+          STEAM_EXTRA_COMPAT_TOOLS_PATHS = "$HOME/.steam/root/compatibilitytools.d";
         }
         // lib.optionalAttrs withWayland {
           STEAM_USE_WAYLAND = "1";
@@ -165,7 +160,7 @@ args@{
     integrated =
       config:
       let
-        usesDataPath = self.settings.dataPath != null;
+        usesDataPath = config.nx.linux.storage."luks-data-drive".enable;
       in
       {
         home.persistence."${self.persist}".directories = [
@@ -181,7 +176,13 @@ args@{
       config:
       let
         withWayland = self.settings.withWayland;
-        dataPath = self.settings.dataPath;
+        dataPath =
+          if config.nx.linux.storage."luks-data-drive".enable then
+            "${
+              config.nx.linux.storage."luks-data-drive".mountpoint
+            }/${self.host.hostname}${self.host.mainUser.home}/${self.settings.dataSubPath}"
+          else
+            null;
         pinnedProtonGEPkg =
           (import (builtins.fetchTarball {
             url = "https://github.com/NixOS/nixpkgs/archive/${self.settings.pinnedNixpkgsProtonGERev}.tar.gz";

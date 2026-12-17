@@ -90,9 +90,7 @@ args@{
   settings = {
     withInitialTabs = true;
     withSocket = true;
-    withData = false;
     withPerformanceOptimisations = true;
-    dataPath = "/data";
     withNeovide = false;
     manpageViewer = true;
     numberSignColumns = {

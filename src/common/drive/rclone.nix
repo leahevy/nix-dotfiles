@@ -39,7 +39,7 @@ args@{
       let
         hasRemotes = self.settings.remotes != { };
         remoteNames = lib.attrNames self.settings.remotes;
-        luksDataDriveEnabled = self.isLinux && self.linux.isModuleEnabled "storage.luks-data-drive";
+        luksDataDriveEnabled = self.isLinux && config.nx.linux.storage."luks-data-drive".enable;
 
         remoteConfigs = lib.mapAttrs (name: cfg: {
           config = {

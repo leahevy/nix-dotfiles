@@ -450,7 +450,13 @@ in
             urgency = "normal";
           }}
         '';
-        steamDataPath = config.nx.linux.games.steam.dataPath;
+        steamDataPath =
+          if config.nx.linux.storage."luks-data-drive".enable then
+            "${
+              config.nx.linux.storage."luks-data-drive".mountpoint
+            }/${self.host.hostname}${self.user.home}/${config.nx.linux.games.steam.dataSubPath}"
+          else
+            null;
         steamPfxRoot =
           if steamDataPath != null then
             "${steamDataPath}/.steam/steam/steamapps/compatdata/8500/pfx"

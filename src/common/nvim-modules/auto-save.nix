@@ -17,9 +17,6 @@ args@{
     debounceDelay = 5000;
     onlyInHomeDirectories = true;
     showNotifications = true;
-    withData = false;
-    dataPath = "/data";
-
     excludedFiletypes = [
       "diff"
       "undotree"
@@ -125,12 +122,14 @@ args@{
                     ''
                       local home_pattern = ${if self.isLinux then ''"^/home/"'' else ''"^/Users/"''}
                       local in_home = bufname:match(home_pattern)
-                      ${lib.optionalString (!self.user.isStandalone && self.settings.withData) ''
-                        local data_pattern = "^${self.settings.dataPath}/"
+                      ${lib.optionalString (self.isLinux && config.nx.linux.storage."luks-data-drive".enable) ''
+                        local data_pattern = "^${config.nx.linux.storage."luks-data-drive".mountpoint}/"
                         local in_data = bufname:match(data_pattern)
                       ''}
                       if not in_home${
-                        lib.optionalString (!self.user.isStandalone && self.settings.withData) " and not in_data"
+                        lib.optionalString (
+                          self.isLinux && config.nx.linux.storage."luks-data-drive".enable
+                        ) " and not in_data"
                       } then
                         return false
                       end

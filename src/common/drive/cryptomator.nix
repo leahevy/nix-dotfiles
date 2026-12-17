@@ -31,7 +31,7 @@ args@{
       let
         hasVaults = self.settings.vaults != { };
         vaultNames = lib.attrNames self.settings.vaults;
-        luksDataDriveEnabled = self.isLinux && self.linux.isModuleEnabled "storage.luks-data-drive";
+        luksDataDriveEnabled = self.isLinux && config.nx.linux.storage."luks-data-drive".enable;
 
         vaultSecrets = lib.foldl' (
           acc: name:

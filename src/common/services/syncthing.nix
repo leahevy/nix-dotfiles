@@ -972,7 +972,7 @@ args@{
         );
 
         systemd.user.services.syncthing = lib.mkMerge [
-          (lib.mkIf (self.linux.isModuleEnabled "storage.luks-data-drive") {
+          (lib.mkIf (self.isLinux && config.nx.linux.storage."luks-data-drive".enable) {
             Unit = {
               After = lib.mkAfter [ "nx-luks-data-drive-ready.service" ];
               Requires = lib.mkAfter [ "nx-luks-data-drive-ready.service" ];
