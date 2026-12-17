@@ -40,9 +40,7 @@
           nwg-wrapper = {
             usedShell = "fish";
           };
-          waybar = {
-            addDataDisk = true;
-          };
+          waybar = true;
           bongocat = {
             useKeydVirtual = true;
           };

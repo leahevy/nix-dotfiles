@@ -44,11 +44,15 @@ args@{
     withData = false;
     dataPath = "/data";
 
+    withExtraData = false;
+    extraDataPath = "/data-extra";
+
     excludes = {
       persist = [ ".snapshots" ];
       nix = [ ];
       boot = [ ];
       data = [ ".snapshots" ];
+      extraData = [ ".snapshots" ];
     };
 
     pushoverNotifications = true;
@@ -95,7 +99,8 @@ args@{
           "/root/.config/borg"
           (self.persistPath ".snapshots")
         ]
-        ++ lib.optional self.settings.withData "${self.settings.dataPath}/.snapshots";
+        ++ lib.optional self.settings.withData "${self.settings.dataPath}/.snapshots"
+        ++ lib.optional self.settings.withExtraData "${self.settings.extraDataPath}/.snapshots";
       };
     };
 
@@ -146,6 +151,12 @@ args@{
                     echo "data/.snapshots/data''${BASH_REMATCH[1]}"
                   elif [[ "$path" == "/data" ]]; then
                     echo "data/.snapshots/data"
+                  ${lib.optionalString self.settings.withExtraData ''
+                    elif [[ "$path" =~ ^${self.settings.extraDataPath}(/.*) ]]; then
+                      echo "data-extra/.snapshots/data-extra''${BASH_REMATCH[1]}"
+                    elif [[ "$path" == "${self.settings.extraDataPath}" ]]; then
+                      echo "data-extra/.snapshots/data-extra"
+                  ''}
                   elif [[ "$path" =~ ^/nix(/.*) ]]; then
                     echo "${persistName}/.snapshots/nix''${BASH_REMATCH[1]}"
                   elif [[ "$path" == "/nix" ]]; then
@@ -167,6 +178,12 @@ args@{
                     echo "data/.snapshots/data''${BASH_REMATCH[1]}"
                   elif [[ "$path" == "/data" ]]; then
                     echo "data/.snapshots/data"
+                  ${lib.optionalString self.settings.withExtraData ''
+                    elif [[ "$path" =~ ^${self.settings.extraDataPath}(/.*) ]]; then
+                      echo "data-extra/.snapshots/data-extra''${BASH_REMATCH[1]}"
+                    elif [[ "$path" == "${self.settings.extraDataPath}" ]]; then
+                      echo "data-extra/.snapshots/data-extra"
+                  ''}
                   elif [[ "$path" =~ ^/nix(/.*) ]]; then
                     echo ".snapshots/nix''${BASH_REMATCH[1]}"
                   elif [[ "$path" == "/nix" ]]; then
@@ -857,7 +874,8 @@ args@{
           "${snapshotBase}/nix"
           "/boot"
         ]
-        ++ lib.optional self.settings.withData "${self.settings.dataPath}/.snapshots/data";
+        ++ lib.optional self.settings.withData "${self.settings.dataPath}/.snapshots/data"
+        ++ lib.optional self.settings.withExtraData "${self.settings.extraDataPath}/.snapshots/data-extra";
 
         allExcludes =
           (map (exclude: "${snapshotBase}/${rootSnapshotName}/${exclude}") self.settings.excludes.persist)
@@ -865,6 +883,11 @@ args@{
           ++ (map (exclude: "/boot/${exclude}") self.settings.excludes.boot)
           ++ lib.optionals self.settings.withData (
             map (exclude: "${self.settings.dataPath}/.snapshots/data/${exclude}") self.settings.excludes.data
+          )
+          ++ lib.optionals self.settings.withExtraData (
+            map (
+              exclude: "${self.settings.extraDataPath}/.snapshots/data-extra/${exclude}"
+            ) self.settings.excludes.extraData
           );
 
       in
@@ -960,6 +983,11 @@ args@{
               snapshotName = "data";
               snapshotDir = "${self.settings.dataPath}/.snapshots";
             })}
+            ${lib.optionalString self.settings.withExtraData (createSnapshotScript {
+              volume = self.settings.extraDataPath;
+              snapshotName = "data-extra";
+              snapshotDir = "${self.settings.extraDataPath}/.snapshots";
+            })}
             ${pkgs.coreutils}/bin/date +%s > /tmp/nx-backup-start-time
             ${pkgs.coreutils}/bin/echo "Snapshots created - starting backup..."
           '';
@@ -983,6 +1011,11 @@ args@{
             ${lib.optionalString self.settings.withData (cleanupSnapshotScript {
               snapshotName = "data";
               snapshotDir = "${self.settings.dataPath}/.snapshots";
+              canFail = true;
+            })}
+            ${lib.optionalString self.settings.withExtraData (cleanupSnapshotScript {
+              snapshotName = "data-extra";
+              snapshotDir = "${self.settings.extraDataPath}/.snapshots";
               canFail = true;
             })}
             if [[ ! -f "/tmp/nx-backup-skipped" ]]; then
@@ -1055,7 +1088,8 @@ args@{
               "/tmp"
               "/var/lib/nx-borgbackup"
             ]
-            ++ lib.optional self.settings.withData "${self.settings.dataPath}/.snapshots";
+            ++ lib.optional self.settings.withData "${self.settings.dataPath}/.snapshots"
+            ++ lib.optional self.settings.withExtraData "${self.settings.extraDataPath}/.snapshots";
 
             PrivateTmp = lib.mkForce false;
 
@@ -1120,6 +1154,9 @@ args@{
             ${pkgs.coreutils}/bin/mkdir -p ${snapshotBase} || true
             ${lib.optionalString self.settings.withData ''
               ${pkgs.coreutils}/bin/mkdir -p ${self.settings.dataPath}/.snapshots || true
+            ''}
+            ${lib.optionalString self.settings.withExtraData ''
+              ${pkgs.coreutils}/bin/mkdir -p ${self.settings.extraDataPath}/.snapshots || true
             ''}
           '';
         };

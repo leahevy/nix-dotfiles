@@ -16,7 +16,6 @@ args@{
   settings = {
     niri = false;
     output = null;
-    addDataDisk = false;
     useConfiguredGUIPrograms = false;
     showBattery = false;
   };
@@ -300,7 +299,8 @@ args@{
                   "memory#swap"
                   "disk"
                 ]
-                ++ (if self.settings.addDataDisk then [ "disk#2" ] else [ ])
+                ++ (if config.nx.linux.storage."luks-data-drive".enable then [ "disk#2" ] else [ ])
+                ++ (if config.nx.linux.storage."luks-data-drive-extra".enable then [ "disk#3" ] else [ ])
                 ++ [
                   "temperature"
                   "custom/gap"
@@ -341,13 +341,26 @@ args@{
                 on-click = terminalShellCmd "echo && df -h | less";
               };
 
+            }
+            // lib.optionalAttrs config.nx.linux.storage."luks-data-drive".enable {
               "disk#2" = {
-                format = "/data: {percentage_used}% 󰆼";
+                format = "data: {percentage_used}% 󰆼";
                 path = "/data";
                 tooltip-format = "Used on /data: {used} / {total}";
                 interval = 30;
                 on-click = terminalShellCmd "echo && df -h | less";
               };
+            }
+            // lib.optionalAttrs config.nx.linux.storage."luks-data-drive-extra".enable {
+              "disk#3" = {
+                format = "extra: {percentage_used}% 󰆼";
+                path = "/data-extra";
+                tooltip-format = "Used on /data-extra: {used} / {total}";
+                interval = 30;
+                on-click = terminalShellCmd "echo && df -h | less";
+              };
+            }
+            // {
 
               temperature = {
                 format = "{temperatureC}°C ";
@@ -614,14 +627,14 @@ args@{
               }
 
               #workspaces, #clock,
-              #cpu, #memory, #memory.swap, #disk, #disk.2, #systemd-failed-units, #load, #temperature,
+              #cpu, #memory, #memory.swap, #disk, #disk.2, #disk.3, #systemd-failed-units, #load, #temperature,
               #privacy, #pulseaudio, #bluetooth, #network, #battery, #tray, #window, #window.app-id {
                 padding: 12px 12px;
                 background-color: ${background};
                 border: none;
               }
 
-              #cpu:hover, #memory:hover, #memory.swap:hover, #disk:hover, #disk.2:hover, #systemd-failed-units:hover, #load:hover, #temperature:hover,
+              #cpu:hover, #memory:hover, #memory.swap:hover, #disk:hover, #disk.2:hover, #disk.3:hover, #systemd-failed-units:hover, #load:hover, #temperature:hover,
               #privacy:hover, #pulseaudio:hover, #bluetooth:hover, #network:hover, #battery:hover {
                 background-color: rgba(200, 200, 200, 0.05);
               }

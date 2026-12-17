@@ -230,6 +230,9 @@
             uuid = "ffffffff-ffff-ffff-ffff-ffffffffffff";
             createXDGDirs = true;
           };
+          luks-data-drive-extra = {
+            uuid = "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee";
+          };
         };
       };
     };
