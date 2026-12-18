@@ -344,7 +344,11 @@ in
           OOMPolicy = lib.mkDefault "kill";
         };
 
-        systemd.services.ollama-model-loader.serviceConfig.ExecStartPost = "-${warmupScript}";
+        systemd.services.ollama-model-loader = {
+          serviceConfig.ExecStartPost = "-${warmupScript}";
+          after = lib.mkIf config.nx.linux.networking.tailscale.enable [ "tailscaled.service" ];
+          wants = lib.mkIf config.nx.linux.networking.tailscale.enable [ "tailscaled.service" ];
+        };
 
         systemd.services.nx-ollama-cpuquota = lib.mkIf (cpuQuotaPercent != null) {
           description = "Scale the ollama CPUQuota to a share of all host cores";
