@@ -23,6 +23,7 @@ args@{
       games = {
         common = true;
         game-quirks = true;
+        mangohud = true;
       };
     };
   };

@@ -45,6 +45,7 @@ in
 
   submodules = {
     linux.games = {
+      mangohud = true;
       eve-lens = true;
       eve-rift = true;
       eve-settings-manager = true;
@@ -136,6 +137,26 @@ in
       type = lib.types.bool;
       default = false;
       description = "Autostart EVE Online launcher on login, skipping launch if not yet installed.";
+    };
+    applyProtonSettings = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Inject Proton sync settings into the launcher environment.";
+    };
+    applyDXVKSettings = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Inject DXVK settings into the launcher environment.";
+    };
+    fpsLimit = lib.mkOption {
+      type = lib.types.nullOr lib.types.int;
+      default = 30;
+      description = "MangoHud FPS cap injected into the launcher environment. Set to null to disable.";
+    };
+    showMangoHud = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Show the MangoHud overlay instead of running it hidden.";
     };
   };
 
@@ -282,6 +303,10 @@ in
         usePinnedProtonGE,
         pinnedNixpkgsProtonGERev,
         pinnedNixpkgsProtonGEHash,
+        applyProtonSettings,
+        applyDXVKSettings,
+        fpsLimit,
+        showMangoHud,
         ...
       }:
       let
@@ -334,6 +359,20 @@ in
           PROTONPATH="${protonPkg.steamcompattool}"
           GAMEID="umu-8500"
           export WINEPREFIX PROTONPATH GAMEID
+          ${lib.optionalString applyProtonSettings ''
+            export PROTON_NO_ESYNC=1
+            export PROTON_NO_FSYNC=1
+          ''}${lib.optionalString applyDXVKSettings ''
+            export DXVK_STATE_CACHE=0
+            export DXVK_LOG_PATH=none
+          ''}${
+            lib.optionalString (fpsLimit != null) ''
+              export MANGOHUD=1
+              export MANGOHUD_CONFIG=${
+                lib.optionalString (!showMangoHud) "no_display,"
+              }fps_limit=${toString fpsLimit}
+            ''
+          }
           if [ ! -f "$WINEPREFIX/drive_c/users/steamuser/AppData/Local/eve-online/eve-online.exe" ]; then
             printf 'EVE Online launcher not found, running installer...\n'
             mkdir -p "$WINEPREFIX"
