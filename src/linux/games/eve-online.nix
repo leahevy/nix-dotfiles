@@ -150,7 +150,7 @@ in
     };
     fpsLimit = lib.mkOption {
       type = lib.types.nullOr lib.types.int;
-      default = 30;
+      default = 60;
       description = "MangoHud FPS cap injected into the launcher environment. Set to null to disable.";
     };
     showMangoHud = lib.mkOption {
