@@ -14,6 +14,14 @@ args@{
 
   description = "JupyterLab local server as a user systemd service";
 
+  submodules = {
+    common = {
+      python = {
+        python = true;
+      };
+    };
+  };
+
   options = {
     port = lib.mkOption {
       type = lib.types.port;
@@ -105,6 +113,17 @@ args@{
     ];
 
     linux.enabled = config: {
+      nx.common.python.python.additionalPackages = [
+        "jupyter"
+      ]
+      ++ (map (p: p.pname) (config.nx.linux.services.jupyter.basePackages pkgs.python3Packages))
+      ++ (map (p: p.pname) (config.nx.linux.services.jupyter.extraPackages pkgs.python3Packages))
+      ++ (map (p: p.pname) (config.nx.linux.services.jupyter.extraWebAppPackages pkgs.python3Packages))
+      ++ lib.optionals config.nx.linux.services.jupyter.enablePlotly [
+        "plotly"
+        "kaleido"
+      ];
+
       nx.packages.extra = [
         (pkgs.python3.withPackages (
           ps:
