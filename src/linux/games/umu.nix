@@ -41,6 +41,20 @@ args@{
           user = true;
           unitless = true;
         }
+        {
+          tag = "pressure-vessel-wrap";
+          string = "Internal error: _srt_architecture_read_elf: assertion.*failed";
+          user = true;
+          unitless = true;
+        }
+        {
+          tag = "systemd-coredump";
+          string = "Process [0-9]+ \\(wine\\) of user [0-9]+ dumped core\\.";
+        }
+        {
+          tag = "systemd-coredump";
+          string = "Process [0-9]+ \\(wine64-preloade\\) of user [0-9]+ dumped core\\.";
+        }
       ];
     };
 
