@@ -168,7 +168,7 @@ in
         mappings = eveOpts.characterDesktopMappings;
       in
       {
-        nx.linux.desktop.niri.autostartPrograms = lib.optionals eveOpts.autostart [
+        nx.linux.desktop.niri.autostartProgramsDirect = lib.optionals eveOpts.autostart [
           "eve-online-ifinstalled"
         ];
         nx.linux.desktop-modules.swaynotificationcenter.dndAppIds = [ "steam_app_8500" ];

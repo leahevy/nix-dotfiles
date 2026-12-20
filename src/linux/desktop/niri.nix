@@ -19,6 +19,11 @@ args@{
       default = [ ];
       description = "Programs to autostart when niri starts.";
     };
+    autostartProgramsDirect = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = "Programs to autostart when niri starts, without a service wrapper scope.";
+    };
     scratchpadCommand = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
@@ -2021,8 +2026,10 @@ args@{
 
         startupApps = requiredApps ++ (self.options config).applicationsToStart;
         autostartPrograms = (self.options config).autostartPrograms;
+        autostartProgramsDirect = (self.options config).autostartProgramsDirect;
         delayedStartupApps =
           delayedRequiredApps ++ (self.options config).delayedApplicationsToStart ++ autostartPrograms;
+        generateDelayedDirectCommands = apps: map (app: { sh = "sleep 6 && ${app}"; }) apps;
 
         generateWorkspaces =
           main: secondary:
@@ -2152,7 +2159,7 @@ args@{
             baseName = lib.last (lib.splitString "/" firstWord);
           in
           pkgs.runCommand "niri-autostart-${lib.strings.sanitizeDerivationName baseName}" { } "mkdir $out"
-        ) (startupApps ++ delayedStartupApps);
+        ) (startupApps ++ delayedStartupApps ++ autostartProgramsDirect);
       in
       {
         home.packages = [
@@ -2581,7 +2588,9 @@ args@{
             ];
 
             spawn-at-startup =
-              (generateStartupCommands startupApps) ++ (generateDelayedStartupCommands delayedStartupApps);
+              (generateStartupCommands startupApps)
+              ++ (generateDelayedStartupCommands delayedStartupApps)
+              ++ (generateDelayedDirectCommands autostartProgramsDirect);
 
             input = {
               mod-key = (self.options config).modKey;
