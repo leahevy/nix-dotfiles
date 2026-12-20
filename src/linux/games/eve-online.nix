@@ -580,6 +580,13 @@ in
         '';
       in
       {
+        assertions = [
+          {
+            assertion = !autostart;
+            message = "FIXME: eve-online autostart causes a sed SIGSYS coredump at boot (Proton CPU detection blocked by uwsm scope seccomp). Disable autostart until resolved!";
+          }
+        ];
+
         home.packages = [
           launcherScript
           resetPrefixScript
