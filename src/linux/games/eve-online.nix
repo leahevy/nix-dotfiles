@@ -52,9 +52,6 @@ in
       eve-pyfa = true;
       eve-preview-manager = helpers.getDesktop self != "niri";
       umu = true;
-      game-quirks = {
-        eveOnline = true;
-      };
     };
   };
 
@@ -650,6 +647,7 @@ in
             };
           }
         ];
+        nx.linux.sound.pipewire.rules.speaker.nodeNames = [ "exefile.exe" ];
         nx.common.browser.browser.bookmarks = {
           "Games" = {
             "EVE Online" = {
