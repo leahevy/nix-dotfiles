@@ -15,27 +15,63 @@ args@{
 
   disableOnTestingVM = true;
 
-  settings = {
-    algorithm = "zstd";
-    memoryPercent = 50;
+  options = {
+    algorithm = lib.mkOption {
+      type = lib.types.str;
+      default = "zstd";
+      description = "Compression algorithm used by zram.";
+    };
+    memoryPercent = lib.mkOption {
+      type = lib.types.int;
+      default = 50;
+      description = "Percentage of RAM to allocate for the zram swap device.";
+    };
+    swappiness = lib.mkOption {
+      type = lib.types.nullOr lib.types.int;
+      default = null;
+      description = "vm.swappiness value. Null derives it: 10 for desktop, 60 for server and managed.";
+    };
   };
 
-  assertions = [
-    {
-      assertion = self.settings.memoryPercent >= 1 && self.settings.memoryPercent <= 85;
-      message = "Memory percent must be in this range: 1-85!";
-    }
-  ];
-
   module = {
-    linux.system = config: {
-      zramSwap = {
-        enable = true;
-        algorithm = self.settings.algorithm;
-        memoryPercent = self.settings.memoryPercent;
-        priority = 10;
-        swapDevices = 1;
+    linux.system =
+      {
+        config,
+        algorithm,
+        memoryPercent,
+        swappiness,
+        ...
+      }:
+      let
+        deploymentMode = config.nx.global.deploymentMode;
+        isServer = deploymentMode == "server" || deploymentMode == "managed";
+        resolvedSwappiness =
+          if swappiness != null then
+            swappiness
+          else if isServer then
+            60
+          else
+            10;
+      in
+      {
+        assertions = [
+          {
+            assertion = memoryPercent >= 1 && memoryPercent <= 85;
+            message = "zram memoryPercent must be in range 1-85!";
+          }
+          {
+            assertion = swappiness == null || (swappiness >= 0 && swappiness <= 200);
+            message = "zram swappiness must be in range 0-200!";
+          }
+        ];
+        zramSwap = {
+          enable = true;
+          algorithm = algorithm;
+          memoryPercent = memoryPercent;
+          priority = 10;
+          swapDevices = 1;
+        };
+        boot.kernel.sysctl."vm.swappiness" = resolvedSwappiness;
       };
-    };
   };
 }
