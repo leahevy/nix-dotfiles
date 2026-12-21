@@ -81,12 +81,12 @@ in
     };
     pinnedNixpkgsProtonGERev = lib.mkOption {
       type = lib.types.str;
-      default = "9aa1957a97793db1ac0df0b9f6a9d1da286a24f9";
+      default = "1b2b640957b2ac357ee27ffec0dced59b6578763";
       description = "nixpkgs git revision to fetch proton-ge-bin from when usePinnedProtonGE is true.";
     };
     pinnedNixpkgsProtonGEHash = lib.mkOption {
       type = lib.types.str;
-      default = "sha256-IZIoFLlkJAW0aMWocIJ99SocfGk1WFrUiDZCH1UdUe0=";
+      default = "14dqsz1z3l48q2cmng4rp7191p11vavxky2534kla4hq6ml19097";
       description = "SHA256 hash of the pinned nixpkgs tarball.";
     };
     mainCharacterId = lib.mkOption {
@@ -581,13 +581,6 @@ in
         '';
       in
       {
-        assertions = [
-          {
-            assertion = !autostart;
-            message = "FIXME: eve-online autostart causes a sed SIGSYS coredump at boot (Proton CPU detection blocked by uwsm scope seccomp). Disable autostart until resolved!";
-          }
-        ];
-
         home.packages = [
           launcherScript
           resetPrefixScript
