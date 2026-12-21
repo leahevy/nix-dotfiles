@@ -49,6 +49,7 @@ in
       eve-lens = true;
       eve-rift = true;
       eve-settings-manager = true;
+      eve-pyfa = true;
       eve-preview-manager = helpers.getDesktop self != "niri";
       umu = true;
       game-quirks = {
