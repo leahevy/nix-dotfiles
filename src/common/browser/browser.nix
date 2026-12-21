@@ -21,6 +21,15 @@ let
 
   capitalize = s: (lib.toUpper (lib.substring 0 1 s)) + (lib.substring 1 (lib.stringLength s - 1) s);
 
+  portalBrowser = pkgs.writeShellScriptBin "open-url-portal" ''
+    exec ${pkgs.glib}/bin/gdbus call \
+      --session \
+      --dest org.freedesktop.portal.Desktop \
+      --object-path /org/freedesktop/portal/desktop \
+      --method org.freedesktop.portal.OpenURI.OpenURI \
+      "" "$1" {}
+  '';
+
   serviceSuffixes = {
     paperless-ngx = "/dashboard";
   };
@@ -340,6 +349,10 @@ in
               derivation = pkgs.writeText "browser-user-content.css" data;
             }
           );
+    };
+
+    home = config: {
+      home.packages = [ portalBrowser ];
     };
   };
 }
