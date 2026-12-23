@@ -136,6 +136,11 @@ in
       default = false;
       description = "Autostart EVE Online launcher on login, skipping launch if not yet installed.";
     };
+    keepAwake = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Suppress swayidle lock and monitor-off timeouts while EVE Online is focused.";
+    };
     applyProtonSettings = lib.mkOption {
       type = lib.types.bool;
       default = true;
@@ -170,6 +175,7 @@ in
           "eve-online-ifinstalled"
         ];
         nx.linux.desktop-modules.swaynotificationcenter.dndAppIds = [ "steam_app_8500" ];
+        nx.linux.desktop-modules.swayidle.noLockAppIds = lib.mkIf eveOpts.keepAwake [ "steam_app_8500" ];
         nx.linux.desktop.niri.lateWindowRules = [
           {
             match = {

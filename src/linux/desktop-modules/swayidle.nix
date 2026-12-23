@@ -14,6 +14,11 @@ args@{
   input = "linux";
 
   options = {
+    noLockAppIds = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = "App-ids that automatically suppress idle lock and monitor-off while focused.";
+    };
     package = lib.mkOption {
       type = lib.types.package;
       default = pkgs.swaylock;
@@ -62,7 +67,11 @@ args@{
     };
 
     ifEnabled.linux.desktop.niri.home =
-      config:
+      {
+        config,
+        noLockAppIds,
+        ...
+      }:
       let
         toggleSwayidleScript = pkgs.writeShellScript "toggle-swayidle" ''
           #!/usr/bin/env bash
@@ -90,19 +99,188 @@ args@{
             }}
           fi
         '';
+        niriBin =
+          if self.user.isStandalone then
+            pkgs.writeShellScriptBin "niri" ''exec /usr/bin/niri "$@"''
+          else
+            pkgs.niri;
+        noLockAppIdsJson = pkgs.writeText "swayidle-no-lock-app-ids.json" (builtins.toJSON noLockAppIds);
+        autoNoLockScript =
+          pkgs.writers.writePython3 "swayidle-auto-no-lock"
+            {
+              flakeIgnore = [ "E501" ];
+            }
+            ''
+              import json
+              import logging
+              import os
+              import subprocess
+              import sys
+              import time
+
+              NIRI = "${niriBin}/bin/niri"
+              AUTO_FLAG = os.path.join(
+                  os.environ.get("XDG_RUNTIME_DIR") or "/tmp",
+                  ".nx-no-swayidle-auto",
+              )
+              logging.basicConfig(
+                  level=logging.INFO,
+                  format="%(asctime)s %(levelname)s %(message)s",
+                  datefmt="%H:%M:%S",
+              )
+              log = logging.getLogger("swayidle-auto-no-lock")
+
+
+              def wait_for_niri(timeout=30):
+                  deadline = time.monotonic() + timeout
+                  attempt = 0
+                  while time.monotonic() < deadline:
+                      attempt += 1
+                      r = subprocess.run(
+                          [NIRI, "msg", "--json", "outputs"],
+                          capture_output=True, text=True,
+                      )
+                      if r.returncode == 0:
+                          try:
+                              if len(json.loads(r.stdout)) > 0:
+                                  log.info("niri ready after %d attempt(s)", attempt)
+                                  return True
+                          except json.JSONDecodeError:
+                              pass
+                      log.info(
+                          "waiting for niri (attempt %d, %.0fs remaining)",
+                          attempt, deadline - time.monotonic(),
+                      )
+                      time.sleep(1)
+                  return False
+
+
+              def load_app_ids():
+                  with open("${noLockAppIdsJson}") as f:
+                      return set(json.load(f))
+
+
+              def set_inhibit(active):
+                  if active:
+                      try:
+                          open(AUTO_FLAG, "w").close()
+                      except OSError:
+                          pass
+                  else:
+                      try:
+                          os.unlink(AUTO_FLAG)
+                      except OSError:
+                          pass
+
+
+              def main():
+                  no_lock_app_ids = load_app_ids()
+                  log.info("started, no-lock app-ids: %s", sorted(no_lock_app_ids))
+                  if not no_lock_app_ids:
+                      log.info("no app-ids configured, exiting")
+                      sys.exit(0)
+
+                  if not wait_for_niri():
+                      log.error("niri not ready after 30s, exiting")
+                      sys.exit(1)
+
+                  r = subprocess.run(
+                      [NIRI, "msg", "--json", "windows"],
+                      capture_output=True, text=True,
+                  )
+                  windows_by_id = {}
+                  if r.returncode == 0:
+                      try:
+                          windows_by_id = {w["id"]: w for w in json.loads(r.stdout)}
+                      except (json.JSONDecodeError, KeyError):
+                          pass
+
+                  inhibiting = False
+
+                  proc = subprocess.Popen(
+                      [NIRI, "msg", "--json", "event-stream"],
+                      stdout=subprocess.PIPE,
+                      text=True,
+                  )
+
+                  for line in proc.stdout:
+                      try:
+                          event = json.loads(line)
+                      except json.JSONDecodeError:
+                          continue
+
+                      if "WindowsChanged" in event:
+                          windows_by_id = {
+                              w["id"]: w for w in event["WindowsChanged"]["windows"]
+                          }
+
+                      elif "WindowOpenedOrChanged" in event:
+                          w = event["WindowOpenedOrChanged"]["window"]
+                          windows_by_id[w["id"]] = w
+
+                      elif "WindowClosed" in event:
+                          windows_by_id.pop(event["WindowClosed"]["id"], None)
+
+                      elif "WindowFocusChanged" in event:
+                          wid = event["WindowFocusChanged"].get("id")
+                          app_id = None
+                          if wid is not None:
+                              window = windows_by_id.get(wid)
+                              app_id = window.get("app_id") if window else None
+
+                          should_inhibit = app_id in no_lock_app_ids if app_id else False
+
+                          if should_inhibit and not inhibiting:
+                              log.info("inhibiting lock for app-id %s", app_id)
+                              inhibiting = True
+                              set_inhibit(True)
+                          elif not should_inhibit and inhibiting:
+                              log.info("releasing lock inhibit (focused: %s)", app_id)
+                              inhibiting = False
+                              set_inhibit(False)
+
+                  set_inhibit(False)
+                  log.error("event stream ended unexpectedly")
+                  sys.exit(1)
+
+
+              if __name__ == "__main__":
+                  main()
+            '';
       in
-      {
-        programs.niri = {
-          settings = {
-            binds = with config.lib.niri.actions; {
-              "Mod+T" = {
-                action = spawn-sh (toString toggleSwayidleScript);
-                hotkey-overlay.title = "UI:Toggle swayidle timeouts";
-              };
+      lib.mkMerge [
+        {
+          programs.niri.settings.binds = with config.lib.niri.actions; {
+            "Mod+T" = {
+              action = spawn-sh (toString toggleSwayidleScript);
+              hotkey-overlay.title = "UI:Toggle swayidle timeouts";
             };
           };
-        };
-      };
+        }
+        (lib.mkIf (noLockAppIds != [ ]) {
+          systemd.user.services.swayidle-auto-no-lock = {
+            Unit = {
+              Description = "swayidle auto lock inhibit for focused app-ids";
+              PartOf = [ "graphical-session.target" ];
+              After = [
+                "graphical-session.target"
+                "swayidle.service"
+              ];
+              StartLimitIntervalSec = 0;
+            };
+            Service = {
+              ExecStart = "${autoNoLockScript}";
+              ExecStopPost = "${pkgs.coreutils}/bin/rm -f %t/.nx-no-swayidle-auto";
+              Restart = "always";
+              RestartSec = "2s";
+              Type = "simple";
+            };
+            Install = {
+              WantedBy = [ "graphical-session.target" ];
+            };
+          };
+        })
+      ];
 
     home =
       {
@@ -159,7 +337,8 @@ args@{
           command:
           pkgs.writeShellScript "swayidle-timeout-wrapper" ''
             #!/usr/bin/env bash
-            if [[ ! -f "''${XDG_RUNTIME_DIR:-/tmp}/.nx-no-swayidle" ]]; then
+            if [[ ! -f "''${XDG_RUNTIME_DIR:-/tmp}/.nx-no-swayidle" ]] && \
+               [[ ! -f "''${XDG_RUNTIME_DIR:-/tmp}/.nx-no-swayidle-auto" ]]; then
               ${command}
             fi
           '';
