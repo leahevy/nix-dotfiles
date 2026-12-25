@@ -2031,6 +2031,7 @@ diff_store_paths() {
 		"etc-sysctl.d-60-nixos.conf"
 		"etc-modprobe.d-firmware.conf"
 		"firmware"
+		"zram-generator.conf"
 	)
 	local suffixes_require_reboot=()
 	local prefixes_require_reboot=(
