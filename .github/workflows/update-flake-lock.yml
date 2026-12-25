@@ -70,20 +70,26 @@ jobs:
           }
 
           dow=$(date +%u)
+          hour=$(date +%H)
+
+          effective_dow=$dow
+          if [ "$dow" -eq 4 ] && [ "$hour" -ge 20 ]; then
+            effective_dow=5
+          fi
 
           IS_FIRST_MERGE_DAY=false
 
-          if [ "${{ github.event_name }}" == "workflow_dispatch" ] || [ "$dow" -le 4 ]; then
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ] || [ "$effective_dow" -le 4 ]; then
             CYCLE_MODE=update
           else
             CYCLE_MODE=merge
-            if [ "$dow" -eq 5 ]; then IS_FIRST_MERGE_DAY=true; fi
+            if [ "$effective_dow" -eq 5 ]; then IS_FIRST_MERGE_DAY=true; fi
           fi
 
           echo "CYCLE_MODE=$CYCLE_MODE" >> $GITHUB_ENV
           echo "IS_FIRST_MERGE_DAY=$IS_FIRST_MERGE_DAY" >> $GITHUB_ENV
 
-          if [ "$dow" -ge 5 ]; then
+          if [ "$effective_dow" -ge 5 ]; then
             MERGE_CYCLE_ID="$(date +%GW%V)"
           else
             MERGE_CYCLE_ID=""
