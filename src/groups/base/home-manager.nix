@@ -29,6 +29,7 @@ let
         "utils"
         "direnv"
         "claude"
+        "vibe"
         "nodejs"
         "typescript-lsp"
         "jujutsu"
