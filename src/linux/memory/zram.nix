@@ -22,9 +22,9 @@ args@{
       description = "Compression algorithm used by zram.";
     };
     memoryPercent = lib.mkOption {
-      type = lib.types.int;
-      default = 50;
-      description = "Percentage of RAM to allocate for the zram swap device.";
+      type = lib.types.nullOr lib.types.int;
+      default = null;
+      description = "Percentage of RAM to allocate for the zram swap device. Null derives it: 25 for desktop, 50 for server and managed.";
     };
     swappiness = lib.mkOption {
       type = lib.types.nullOr lib.types.int;
@@ -52,11 +52,18 @@ args@{
             60
           else
             10;
+        resolvedMemoryPercent =
+          if memoryPercent != null then
+            memoryPercent
+          else if isServer then
+            50
+          else
+            25;
       in
       {
         assertions = [
           {
-            assertion = memoryPercent >= 1 && memoryPercent <= 85;
+            assertion = memoryPercent == null || (memoryPercent >= 1 && memoryPercent <= 85);
             message = "zram memoryPercent must be in range 1-85!";
           }
           {
@@ -67,7 +74,7 @@ args@{
         zramSwap = {
           enable = true;
           algorithm = algorithm;
-          memoryPercent = memoryPercent;
+          memoryPercent = resolvedMemoryPercent;
           priority = 10;
           swapDevices = 1;
         };
