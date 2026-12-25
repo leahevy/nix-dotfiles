@@ -372,6 +372,11 @@ args@{
           user = true;
           unitless = true;
         }
+        {
+          string = "A backend call failed: No such interface 'org\\.freedesktop\\.impl\\.portal\\.GlobalShortcuts' at object path '/org/freedesktop/portal/desktop'";
+          user = true;
+          unitless = true;
+        }
       ]
       ++
         lib.optional

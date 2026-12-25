@@ -22,6 +22,29 @@ args@{
   };
 
   module = {
+    linux.enabled = config: {
+      nx.linux.monitoring.journal-watcher.ignorePatterns = [
+        {
+          tag = "keepassxc";
+          string = "XDG Remote Desktop portal does not support keyboard input, Auto-Type disabled";
+          user = true;
+          unitless = true;
+        }
+        {
+          tag = "keepassxc";
+          string = "Unable to initialize an available auto-type platform\\.";
+          user = true;
+          unitless = true;
+        }
+        {
+          tag = "keepassxc";
+          string = "GlobalShortcutsPortal::createSession CreateSession got unexpected response from portal: 2";
+          user = true;
+          unitless = true;
+        }
+      ];
+    };
+
     darwin.enabled = config: {
       nx.homebrew.casks = [ "keepassxc" ];
     };
