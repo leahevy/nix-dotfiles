@@ -44,6 +44,7 @@
   unstablePackages = [
     "codex"
     "claude-code"
+    "mistral-vibe"
     "beeper"
     "proton-ge-bin"
     "umu-launcher"
