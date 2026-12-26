@@ -161,6 +161,21 @@ in
       default = false;
       description = "Show the MangoHud overlay instead of running it hidden.";
     };
+    autoSync = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Run settings sync automatically after the launcher exits normally.";
+    };
+    syncOnStart = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Run settings sync before launch if EVE is already installed.";
+    };
+    backupCount = lib.mkOption {
+      type = lib.types.int;
+      default = 10;
+      description = "Maximum backups to keep per namespace (before-, after-, manual-).";
+    };
   };
 
   module = {
@@ -311,6 +326,9 @@ in
         applyDXVKSettings,
         fpsLimit,
         showMangoHud,
+        autoSync,
+        syncOnStart,
+        backupCount,
         ...
       }:
       let
@@ -377,15 +395,38 @@ in
               }fps_limit=${toString fpsLimit}
             ''
           }
+          _terminated=0
+          trap '_terminated=1' TERM INT
           if [ ! -f "$WINEPREFIX/drive_c/users/steamuser/AppData/Local/eve-online/eve-online.exe" ]; then
             printf 'EVE Online launcher not found, running installer...\n'
             mkdir -p "$WINEPREFIX"
             exec ${pkgs.umu-launcher}/bin/umu-run "${installerPkg}"
           fi
-          exec ${pkgs.umu-launcher}/bin/umu-run "$WINEPREFIX/drive_c/users/steamuser/AppData/Local/eve-online/eve-online.exe" "$@"
+          ${lib.optionalString syncOnStart ''
+            ${syncSettingsScript}/bin/eve-online-sync-settings --auto --prefix before- || true
+          ''}
+          ${pkgs.umu-launcher}/bin/umu-run "$WINEPREFIX/drive_c/users/steamuser/AppData/Local/eve-online/eve-online.exe" "$@"
+          _ec=$?
+          ${lib.optionalString autoSync ''
+            if [ "$_terminated" -eq 0 ]; then
+              if [ "$_terminated" -eq 0 ]; then
+                ${syncSettingsScript}/bin/eve-online-sync-settings --auto --prefix after- || true
+              fi
+            fi
+          ''}
+          exit "$_ec"
         '';
         syncSettingsScript = pkgs.writeShellScriptBin "eve-online-sync-settings" ''
           set -euo pipefail
+          _auto=0
+          _prefix="manual-"
+          while [ "$#" -gt 0 ]; do
+            case "$1" in
+              --auto) _auto=1 ;;
+              --prefix) _prefix="$2"; shift ;;
+            esac
+            shift
+          done
           profileDir="${resolvedPrefix}/drive_c/${eveSettingsPath}/${eveSettingsDirName}/settings_${eveSettingsProfile}"
           charCount=0
           userCount=0
@@ -409,39 +450,47 @@ in
           ''}
           if [ "$eveRunning" -eq 1 ]; then
             printf 'EVE Online is currently running. Close it before syncing settings.\n'
-            ${self.notifyUser {
-              inherit pkgs;
-              title = "EVE Sync";
-              body = "EVE Online is running. Close it before syncing settings.";
-              icon = "dialog-error";
-              urgency = "critical";
-            }}
+            if [ "$_auto" -eq 0 ]; then
+              ${self.notifyUser {
+                inherit pkgs;
+                title = "EVE Sync";
+                body = "EVE Online is running. Close it before syncing settings.";
+                icon = "dialog-error";
+                urgency = "critical";
+              }}
+            fi
             exit 1
           fi
 
           if [ ! -d "$profileDir" ]; then
             printf 'Profile directory not found: %s\n' "$profileDir"
-            ${self.notifyUser {
-              inherit pkgs;
-              title = "EVE Sync";
-              body = "Profile directory not found";
-              icon = "dialog-error";
-              urgency = "critical";
-            }}
+            if [ "$_auto" -eq 0 ]; then
+              ${self.notifyUser {
+                inherit pkgs;
+                title = "EVE Sync";
+                body = "Profile directory not found";
+                icon = "dialog-error";
+                urgency = "critical";
+              }}
+            fi
             exit 1
           fi
 
           ${lib.optionalString (mainCharacterId != null || mainAccountId != null) ''
             backupDir="${self.user.home}/.local/share/eve-settings-backup"
             mkdir -p "$backupDir"
-            backupFile="$backupDir/$(date '+%Y-%m-%d_%H-%M-%S').zip"
+            while IFS= read -r f; do
+              base=$(basename "$f")
+              command mv "$f" "$backupDir/manual-$base"
+            done < <(find "$backupDir" -maxdepth 1 -name '*.zip' ! -name 'manual-*' ! -name 'before-*' ! -name 'after-*' 2>/dev/null)
+            backupFile="$backupDir/$_prefix$(date '+%Y-%m-%d_%H-%M-%S').zip"
             mapfile -t backupFiles < <(find "$profileDir" -maxdepth 1 \( -regextype posix-extended -regex '.*/core_(char|user)_[0-9]+\.dat' -o -name 'core_public__.yaml' \))
             if [ "''${#backupFiles[@]}" -gt 0 ]; then
               ${pkgs.zip}/bin/zip -j "$backupFile" "''${backupFiles[@]}" > /dev/null
               printf 'Backup created: %s\n' "$backupFile"
               while IFS= read -r old; do
                 rm -f "$old"
-              done < <(ls -1t "$backupDir"/*.zip 2>/dev/null | tail -n +11)
+              done < <(ls -1t "$backupDir/$_prefix"*.zip 2>/dev/null | tail -n +${toString (backupCount + 1)})
             fi
           ''}
 
@@ -495,22 +544,26 @@ in
           ''}
 
           if [ -n "$syncError" ]; then
+            if [ "$_auto" -eq 0 ]; then
+              ${self.notifyUser {
+                inherit pkgs;
+                title = "EVE Sync";
+                body = "$syncError";
+                icon = "dialog-error";
+                urgency = "critical";
+              }}
+            fi
+            exit 1
+          fi
+          if [ "$_auto" -eq 0 ] || [ "$charCount" -gt 0 ] || [ "$userCount" -gt 0 ]; then
             ${self.notifyUser {
               inherit pkgs;
               title = "EVE Sync";
-              body = "$syncError";
-              icon = "dialog-error";
-              urgency = "critical";
+              body = "Synced $charCount character(s), $userCount account(s).";
+              icon = "dialog-information";
+              urgency = "normal";
             }}
-            exit 1
           fi
-          ${self.notifyUser {
-            inherit pkgs;
-            title = "EVE Sync";
-            body = "Synced $charCount character(s), $userCount account(s).";
-            icon = "dialog-information";
-            urgency = "normal";
-          }}
         '';
         steamDataPath =
           if config.nx.linux.storage."luks-data-drive".enable then
