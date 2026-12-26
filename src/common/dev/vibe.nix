@@ -121,12 +121,8 @@ in
                     args // { packageOverrides = ourExt; }
                 );
             };
-            python3Packages = (prev.python3.override { packageOverrides = ourExt; }).pkgs;
           in
-          if useNewInterface then
-            prev.mistral-vibe.override { inherit python3Packages; }
-          else
-            prev.mistral-vibe.override { inherit python3; };
+          if useNewInterface then prev.mistral-vibe else prev.mistral-vibe.override { inherit python3; };
       })
     ];
 
@@ -189,13 +185,20 @@ in
           }
         ) sharedAgents.mcpServers;
 
-        nixSettings = (pkgs.formats.json { }).generate "vibe-nix-settings.json" {
-          default_agent = defaultAgent;
-          enable_telemetry = false;
-          enable_auto_update = false;
-          skill_paths = [ "${self.user.home}/.vibe/skills" ];
-          mcp_servers = mcpServersList;
-        };
+        nixSettings = (pkgs.formats.json { }).generate "vibe-nix-settings.json" (
+          {
+            default_agent = defaultAgent;
+            enable_telemetry = false;
+            skill_paths = [ "${self.user.home}/.vibe/skills" ];
+            mcp_servers = mcpServersList;
+          }
+          // (
+            if lib.versionOlder pkgs.mistral-vibe.version "3" then
+              { enable_auto_update = false; }
+            else
+              { enable_update_checks = false; }
+          )
+        );
 
         python = pkgs.python3.withPackages (p: [ p.tomli-w ]);
 
