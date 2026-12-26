@@ -68,6 +68,7 @@ args@{
   submodules = {
     common = {
       dev = [ "agents" ];
+      security = [ "firejail" ];
     };
   };
 

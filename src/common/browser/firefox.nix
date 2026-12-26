@@ -609,6 +609,7 @@ in
 
   submodules = {
     common.browser = [ "browser" ];
+    common.security = [ "firejail" ];
   };
 
   options = {

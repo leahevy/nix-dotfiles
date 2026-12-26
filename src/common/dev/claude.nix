@@ -819,6 +819,7 @@ in
   submodules = {
     common = {
       dev = [ "agents" ];
+      security = [ "firejail" ];
     };
   }
   // (
@@ -852,7 +853,6 @@ in
     };
 
     linux.system = { config, ... }: {
-      programs.firejail.enable = true;
       environment.etc."firejail/claude-code.profile".text = firejailProfileText;
     };
 
