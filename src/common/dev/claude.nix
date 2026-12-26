@@ -2676,7 +2676,13 @@ in
             export CLAUDE_SANDBOX_EXTRA_DIRS
           fi
         '';
-        sandboxExecBody = ''
+        mkSandboxExecBody = debug: ''
+          ${lib.optionalString self.user.isStandalone ''
+            if [ ! -x /usr/bin/firejail ]; then
+              printf "\033[1;31m\033[1mError: firejail not found; run: nx install\033[0m\n" >&2
+              exit 1
+            fi
+          ''}
           git_root=$(${pkgs.git}/bin/git rev-parse --show-toplevel 2>/dev/null)
           if [ -z "$git_root" ]; then
             git_root="$PWD"
@@ -2713,11 +2719,8 @@ in
                 ;;
             esac
           done
-          _stderr_tmp=$(mktemp "/run/user/$_uid/nx-claude-stderr-XXXXXX")
-          trap 'rm -f "$_stderr_tmp"' EXIT
           if [ -d "$HOME/.config/nx/nxcore" ] && [ "$git_root" != "$HOME/.config/nx/nxcore" ]; then
-            ${fjBin} \
-              --quiet \
+            exec ${fjBin} ${lib.optionalString (!debug) "--quiet"} \
               --profile=${fjProfile} \
               --whitelist="$git_root" \
               --whitelist="$NX_AGENTS_PLANS_DIR" \
@@ -2726,28 +2729,20 @@ in
               --whitelist="/tmp/claude-$_uid" \
               "''${_extra_wl_args[@]}" \
               ${runWhitelists}              $_data_bl $_run_bl \
-              -- "$@" \
-              2>"$_stderr_tmp" &
+              -- "$@"
           else
-            ${fjBin} \
-              --quiet \
+            exec ${fjBin} ${lib.optionalString (!debug) "--quiet"} \
               --profile=${fjProfile} \
               --whitelist="$git_root" \
               --whitelist="$NX_AGENTS_PLANS_DIR" \
               --whitelist="/tmp/claude-$_uid" \
               "''${_extra_wl_args[@]}" \
               ${runWhitelists}              $_data_bl $_run_bl \
-              -- "$@" \
-              2>"$_stderr_tmp" &
+              -- "$@"
           fi
-          _fj_pid=$!
-          trap '[ -n "$_fj_pid" ] && kill "$_fj_pid" 2>/dev/null; rm -f "$_stderr_tmp"' EXIT TERM
-          wait "$_fj_pid"
-          _exit=$?
-          _fj_pid=""
-          grep -vF "Warning: /usr/bin/bwrap was not disabled" "$_stderr_tmp" >&2
-          exit $_exit
         '';
+        sandboxExecBody = mkSandboxExecBody false;
+        sandboxExecBodyDebug = mkSandboxExecBody true;
         claude-firejail = pkgs.writeShellScriptBin "claude" ''
           ${wrapperOptionParsingScript}
           ${commonSetupScript}
@@ -2762,6 +2757,14 @@ in
         claude-unsafe-pkg = pkgs.writeShellScriptBin "claude-unsafe" ''
           exec ${claude-with-plans}/bin/claude "$@"
         '';
+
+        claude-debug = pkgs.writeShellScriptBin "claude-debug" ''
+          ${wrapperOptionParsingScript}
+          ${commonSetupScript}
+          set -- ${baseClaude}/bin/claude "$@"
+          ${sandboxExecBodyDebug}
+        '';
+
         claude-package = if self.isLinux then claude-firejail else claude-with-plans;
 
         statusline-command = pkgs.writeShellScript "statusline-command" ''
@@ -3345,6 +3348,7 @@ in
 
           packages = lib.optionals self.isLinux [
             claude-unsafe-pkg
+            claude-debug
             claude-test-sandbox-exec
           ];
           persistence."${self.persist}" = {
