@@ -109,6 +109,8 @@ in
                 doCheck = false;
               });
             };
+            pkgFn = import "${prev.path}/pkgs/by-name/mi/mistral-vibe/package.nix";
+            useNewInterface = (builtins.functionArgs pkgFn) ? python3Packages;
             python3 = prev.python3 // {
               override =
                 args:
@@ -119,8 +121,12 @@ in
                     args // { packageOverrides = ourExt; }
                 );
             };
+            python3Packages = (prev.python3.override { packageOverrides = ourExt; }).pkgs;
           in
-          prev.mistral-vibe.override { inherit python3; };
+          if useNewInterface then
+            prev.mistral-vibe.override { inherit python3Packages; }
+          else
+            prev.mistral-vibe.override { inherit python3; };
       })
     ];
 
