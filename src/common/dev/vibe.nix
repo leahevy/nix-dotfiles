@@ -269,7 +269,6 @@ in
           agentName = "vibe";
           fjProfileName = "vibe.profile";
           inherit sandboxRunUserDirs sandboxRunDirWhitelist;
-          agentStateDir = ".vibe";
         };
         inherit (launcherScripts) wrapperOptionParsingScript commonSetupScript mkSandboxExecBody;
         sandboxExecBody = mkSandboxExecBody false;

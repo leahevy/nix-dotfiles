@@ -1307,7 +1307,6 @@ in
           inherit config;
           fjProfileName = "claude-code.profile";
           inherit sandboxRunUserDirs sandboxRunDirWhitelist;
-          agentStateDir = ".local/state/nx-claude";
           extraSetup = [ "export CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1" ];
           passthroughPairFlags = [ "--plugin-dir" ];
           inherit sounds suppressedNotifications;

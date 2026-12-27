@@ -441,7 +441,7 @@ args@{
           fjProfileName,
           sandboxRunUserDirs,
           sandboxRunDirWhitelist,
-          agentStateDir ? null,
+          agentStateDir ? ".local/state/nx-${agentName}",
           extraSetup ? [ ],
           passthroughPairFlags ? [ ],
         }:
@@ -1708,7 +1708,7 @@ args@{
           fjProfileName,
           sandboxRunUserDirs,
           sandboxRunDirWhitelist,
-          agentStateDir ? null,
+          agentStateDir ? ".local/state/nx-${agentName}",
           extraSetup ? [ ],
           passthroughPairFlags ? [ ],
           sounds ? {
