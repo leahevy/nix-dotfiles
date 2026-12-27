@@ -459,7 +459,7 @@ in
 
     remoteControlAtStartup = lib.mkOption {
       type = lib.types.bool;
-      default = true;
+      default = false;
       description = "Enable Remote Control for all sessions at startup.";
     };
 
