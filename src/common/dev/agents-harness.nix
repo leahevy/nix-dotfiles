@@ -557,6 +557,22 @@ args@{
               esac
             done
             set -- "''${_passthrough_args[@]}"
+            _deduped=()
+            for _d in "''${_extra_dirs[@]}"; do
+              _skip=0
+              for _o in "''${_extra_dirs[@]}"; do
+                [[ "$_d" == "$_o" ]] && continue
+                [[ "$_d" == "$_o"/* ]] && { _skip=1; break; }
+              done
+              if [[ $_skip -eq 0 ]]; then
+                _dup=0
+                for _e in "''${_deduped[@]}"; do [[ "$_d" == "$_e" ]] && { _dup=1; break; }; done
+                [[ $_dup -eq 0 ]] && _deduped+=("$_d")
+              fi
+            done
+            _extra_dirs=("''${_deduped[@]}")
+            _extra_wl_args=()
+            for _d in "''${_extra_dirs[@]}"; do _extra_wl_args+=("--whitelist=$_d"); done
             if [[ ''${#_extra_dirs[@]} -gt 0 ]]; then
               printf -v ${agentNameUpper}_SANDBOX_EXTRA_DIRS '%s:' "''${_extra_dirs[@]}"
               ${agentNameUpper}_SANDBOX_EXTRA_DIRS="''${${agentNameUpper}_SANDBOX_EXTRA_DIRS%:}"
