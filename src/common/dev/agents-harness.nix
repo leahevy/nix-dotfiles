@@ -68,6 +68,10 @@ args@{
         "pkg.go.dev"
         "nix-community.github.io"
         "docs.renovatebot.com"
+        "opencode.ai"
+        "learn.chatgpt.com"
+        "platform.openai.com"
+        "docs.mistral.ai"
       ];
 
       getPythonHookLib =
