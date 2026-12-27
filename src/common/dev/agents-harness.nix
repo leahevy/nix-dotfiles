@@ -1647,7 +1647,7 @@ args@{
                         token_line += " (" + str(ctx_pct) + "% toward compaction at " + str(compact_threshold) + " / " + str(compact_pct) + "% of " + str(max_tokens) + ")"
                         token_line += ", " + str(remaining) + " tokens remaining before auto-compact"
                     sections.append(token_line)
-                    if ctx_pct >= 75:
+                    if ctx_pct >= (max(compact_pct * 77 // 100, 55) if compact_pct > 0 else 65):
                         sections.append(
                             "Context notice: " + str(ctx_pct) + "% of the compaction threshold is used. "
                             "Keep all active plans, task lists, and notes current as you work: "
