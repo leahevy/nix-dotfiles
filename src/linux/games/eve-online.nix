@@ -556,10 +556,12 @@ in
             exit 1
           fi
           if [ "$_auto" -eq 0 ] || [ "$charCount" -gt 0 ] || [ "$userCount" -gt 0 ]; then
+            _charTotal=$((charCount + 1))
+            _userTotal=$((userCount + 1))
             ${self.notifyUser {
               inherit pkgs;
               title = "EVE Sync";
-              body = "Synced $charCount character(s), $userCount account(s).";
+              body = "Synced $_charTotal character(s), $_userTotal account(s).";
               icon = "dialog-information";
               urgency = "normal";
             }}
