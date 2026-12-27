@@ -121,7 +121,8 @@ args@{
 
 
           def tool_input(data):
-              return data.get("tool_input") or {}
+              ti = data.get("tool_input")
+              return ti if isinstance(ti, dict) else {}
 
 
           def tool_path(data):
