@@ -637,6 +637,10 @@ args@{
       };
     };
 
+    ifEnabled.linux.desktop.niri.linux.enabled = config: {
+      nx.linux.desktop.niri.protectedAppIds = [ "bitwarden" ];
+    };
+
     ifEnabled.linux.desktop.niri.home = config: {
       programs.niri = {
         settings = {

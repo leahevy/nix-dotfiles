@@ -59,6 +59,10 @@ args@{
         };
       };
 
+    ifEnabled.linux.desktop.niri.linux.enabled = config: {
+      nx.linux.desktop.niri.protectedAppIds = [ "org.nx.nix-search-tv" ];
+    };
+
     ifEnabled.linux.desktop.niri.home = config: {
       programs.niri = {
         settings = {

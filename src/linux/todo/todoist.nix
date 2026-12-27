@@ -20,6 +20,7 @@ args@{
       nx.linux.desktop.niri.autostartPrograms = [
         "todoist-electron"
       ];
+      nx.linux.desktop.niri.protectedAppIds = [ "Todoist" ];
     };
 
     ifEnabled.linux.desktop.niri.home = config: {

@@ -24,6 +24,7 @@ args@{
       nx.linux.desktop.niri.autostartPrograms = [
         "beeper"
       ];
+      nx.linux.desktop.niri.protectedAppIds = [ "Beeper" ];
     };
 
     ifEnabled.linux.desktop.niri.home = config: {

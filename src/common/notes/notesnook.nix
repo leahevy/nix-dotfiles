@@ -14,6 +14,10 @@ args@{
   input = "common";
 
   module = {
+    ifEnabled.linux.desktop.niri.linux.enabled = config: {
+      nx.linux.desktop.niri.protectedAppIds = [ "Notesnook" ];
+    };
+
     ifEnabled.linux.desktop.niri.home = config: {
       programs.niri = lib.mkIf (!(self.linux.isModuleEnabled "organising.logseq")) {
         settings = {

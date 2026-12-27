@@ -247,6 +247,10 @@ args@{
       })
     ];
 
+    ifEnabled.linux.desktop.niri.linux.enabled = config: {
+      nx.linux.desktop.niri.protectedAppIds = [ "org.nx.neomutt" ];
+    };
+
     home =
       config:
       let

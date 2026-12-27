@@ -74,11 +74,29 @@ args@{
   };
 
   module = {
-    ifEnabled.linux.desktop.niri.linux.enabled = config: {
-      nx.linux.desktop.niri.autostartPrograms = [
-        "signal-chat-webapp"
-      ];
-    };
+    ifEnabled.linux.desktop.niri.linux.enabled =
+      config:
+      let
+        sc = config.nx.linux.web-apps.signal-chat;
+        buildWebApp = config.nx.linux.desktop-modules.web-app.buildWebApp;
+        appIds =
+          lib.optionals (buildWebApp != null)
+            (buildWebApp {
+              inherit (sc)
+                webapp
+                protocol
+                subdomain
+                domain
+                ;
+              args = sc.args;
+            }).appIds;
+      in
+      {
+        nx.linux.desktop.niri.autostartPrograms = [
+          "signal-chat-webapp"
+        ];
+        nx.linux.desktop.niri.protectedAppIds = appIds;
+      };
 
     linux.home =
       {

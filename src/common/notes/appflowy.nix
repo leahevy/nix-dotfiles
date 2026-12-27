@@ -32,6 +32,7 @@ args@{
       nx.linux.desktop.niri.autostartPrograms = [
         "appflowy"
       ];
+      nx.linux.desktop.niri.protectedAppIds = [ "AppFlowy" ];
     };
 
     ifEnabled.linux.desktop.niri.home = config: {

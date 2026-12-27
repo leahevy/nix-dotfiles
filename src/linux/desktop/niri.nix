@@ -354,6 +354,11 @@ args@{
       default = true;
       description = "Whether to enable natural scroll direction for the touchpad.";
     };
+    protectedAppIds = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = "App-ids that Mod+Q will not close. Use Mod+Shift+Q to force close.";
+    };
   };
 
   submodules = {
@@ -2010,6 +2015,28 @@ args@{
           saturation = "1.5";
         };
 
+        protectedCloseAppIds = (self.options config).protectedAppIds;
+        guardedCloseScript = pkgs.writeShellScript "niri-guarded-close" ''
+          focused=$(${niriBin}/bin/niri msg --json focused-window 2>/dev/null)
+          app_id=$(printf '%s' "$focused" | ${pkgs.jq}/bin/jq -r '.app_id // empty')
+          title=$(printf '%s' "$focused" | ${pkgs.jq}/bin/jq -r '.title // empty')
+          ${lib.optionalString (protectedCloseAppIds != [ ]) ''
+            case "$app_id" in
+              ${lib.concatStringsSep "|" protectedCloseAppIds})
+                ${self.notifyUser {
+                  inherit pkgs;
+                  title = "Protected Window";
+                  body = "Use Mod+Shift+Q to close $app_id ($title)";
+                  icon = "dialog-warning";
+                  urgency = "normal";
+                  validation = { inherit config; };
+                }}
+                exit 0 ;;
+            esac
+          ''}
+          ${niriBin}/bin/niri msg action close-window
+        '';
+
         generateStartupCommands =
           apps:
           if self.user.isStandalone then
@@ -2832,8 +2859,13 @@ args@{
                   };
 
                   "Mod+Q" = {
-                    action = close-window;
+                    action = spawn-sh (toString guardedCloseScript);
                     hotkey-overlay.title = "Windows:Close window";
+                  };
+
+                  "Mod+Shift+Q" = {
+                    action = close-window;
+                    hotkey-overlay.title = "Windows:Force close window";
                   };
 
                   "Mod+H" = {

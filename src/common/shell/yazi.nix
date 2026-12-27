@@ -92,6 +92,10 @@ args@{
         };
       };
 
+    ifEnabled.linux.desktop.niri.linux.enabled = config: {
+      nx.linux.desktop.niri.protectedAppIds = [ "org.nx.yazi" ];
+    };
+
     ifEnabled.linux.desktop.niri.home = config: {
       programs.niri = {
         settings = {

@@ -56,6 +56,7 @@ in
 
     ifEnabled.linux.desktop.niri.linux.enabled = config: {
       nx.linux.desktop.niri.autostartPrograms = [ "eve-rift" ];
+      nx.linux.desktop.niri.protectedAppIds = [ "dev-nohus-rift-MainKt" ];
     };
 
     ifEnabled.linux.desktop.niri.home = config: {

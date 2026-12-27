@@ -46,6 +46,9 @@ args@{
       nx.linux.desktop.niri.autostartPrograms = [
         "supersonic"
       ];
+      nx.linux.desktop.niri.protectedAppIds = [
+        (if self.user.isStandalone then "io.github.supersonic-app.supersonic" else "Supersonic")
+      ];
     };
 
     ifEnabled.linux.desktop.niri.home = config: {

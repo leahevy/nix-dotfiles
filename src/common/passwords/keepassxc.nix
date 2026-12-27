@@ -149,6 +149,12 @@ args@{
         };
     };
 
+    ifEnabled.linux.desktop.niri.linux.enabled = config: {
+      nx.linux.desktop.niri.protectedAppIds = [
+        (if self.user.isStandalone then "KeePassXC" else "org.keepassxc.KeePassXC")
+      ];
+    };
+
     ifEnabled.linux.desktop.niri.home =
       config:
       let

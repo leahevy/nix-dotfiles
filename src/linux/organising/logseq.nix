@@ -88,6 +88,7 @@ in
           };
         }
       ];
+      nx.linux.desktop.niri.protectedAppIds = [ "Logseq" ];
     };
 
     ifEnabled.linux.desktop.niri.home = config: {
