@@ -39,6 +39,14 @@ in
   group = "games";
   input = "linux";
 
+  options = {
+    autostart = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Start RIFT automatically with the desktop.";
+    };
+  };
+
   module = {
     enabled = config: {
       nx.linux.sound.pipewire.rules.speaker.nodeNames = [ "alsa_playback.rift" ];
@@ -55,7 +63,9 @@ in
     };
 
     ifEnabled.linux.desktop.niri.linux.enabled = config: {
-      nx.linux.desktop.niri.autostartPrograms = [ "eve-rift" ];
+      nx.linux.desktop.niri.autostartPrograms = lib.mkIf config.nx.linux.games.eve-rift.autostart [
+        "eve-rift"
+      ];
       nx.linux.desktop.niri.protectedAppIds = [ "dev-nohus-rift-MainKt" ];
     };
 
