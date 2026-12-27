@@ -484,7 +484,10 @@ args@{
                   _add_extra_dir() {
                     case "$1" in
                       /nix|/nix/*) ;;
-                      *) _extra_wl_args+=("--whitelist=$1") ; _extra_dirs+=("$1") ;;
+                      /etc/*|/dev/*|/tmp/*|/var/*|/root/*|/sys/*|/boot/*|/srv/*|/persist/*)
+                        printf '\033[1;31m\033[1mError: --add-dir %s: path is managed by the firejail profile\033[0m\n' "$1" >&2 ; exit 1 ;;
+                      /*/*) _extra_wl_args+=("--whitelist=$1") ; _extra_dirs+=("$1") ;;
+                      *) printf '\033[1;31m\033[1mError: --add-dir %s: top-level system paths are managed by the firejail profile\033[0m\n' "$1" >&2 ; exit 1 ;;
                     esac
                   }
                   _fail_outside_home() {
