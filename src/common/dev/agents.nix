@@ -7,6 +7,25 @@ args@{
   self,
   ...
 }:
+let
+  soundHookEvents = [
+    "Stop"
+    "StopFailure"
+    "Notification"
+    "PermissionRequest"
+    "PermissionDenied"
+    "PostToolUseFailure"
+    "TaskCompleted"
+    "PreCompact"
+    "PostCompact"
+    "Elicitation"
+  ];
+
+  soundHookEventsDisabledByDefault = [
+    "Stop"
+    "Notification"
+  ];
+in
 {
   name = "agents";
 
@@ -214,6 +233,96 @@ args@{
       default = { };
       description = "Shared custom agents for Claude and OpenCode.";
     };
+
+    guardrailDisallowedPaths = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = "Extra regexes matched against resolved tool paths that the guardrail denies.";
+    };
+
+    guardrailDisallowedDirectories = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = "Extra directory paths (prefix-matched, tilde-expanded) that the guardrail denies access to.";
+    };
+
+    guardrailDisallowedCommands = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = "Extra regexes matched against Bash commands that the guardrail denies.";
+    };
+
+    guardrailAllowedEnvVars = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = "Extra environment variable names the guardrail expands before path checks.";
+    };
+
+    sounds = lib.mkOption {
+      type = lib.types.submodule {
+        options = {
+          enable = lib.mkOption {
+            type = lib.types.bool;
+            default = true;
+            description = "Play sounds on agent hook events.";
+          };
+          sink = lib.mkOption {
+            type = lib.types.nullOr (
+              lib.types.enum [
+                "headset"
+                "speaker"
+              ]
+            );
+            default = "speaker";
+            description = "Audio sink for hook sounds, null uses the system default sink.";
+          };
+          hooks = lib.mkOption {
+            type = lib.types.submodule {
+              options = lib.genAttrs soundHookEvents (
+                event:
+                lib.mkOption {
+                  type = lib.types.bool;
+                  default = !builtins.elem event soundHookEventsDisabledByDefault;
+                  description = "Play a sound on the ${event} hook.";
+                }
+              );
+            };
+            default = { };
+            description = "Per-hook sound enable flags.";
+          };
+        };
+      };
+      default = { };
+      description = "Sound notifications for agent hook events.";
+    };
+
+    delegateToSubagents = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Whether the agent is allowed to delegate work to subagents.";
+    };
+
+    allowForkSubagents = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Allow the agent to spawn fork subagents.";
+    };
+
+    allowNestedSubagents = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Allow subagents to spawn further subagents.";
+    };
+
+    maxConcurrentSubagents = lib.mkOption {
+      type = lib.types.ints.positive;
+      default = 3;
+      description = "Maximum number of subagents to run concurrently.";
+    };
+  };
+
+  submodules = {
+    common.dev = [ "agents-harness" ];
   };
 
   exports =
