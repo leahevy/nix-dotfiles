@@ -677,7 +677,6 @@ args@{
           recentMessagesOnCompact ? null,
           enablePostCompact ? false,
           writeTranscriptPath ? false,
-          isolationSandboxDescription ? null,
           agentConfigPath ? null,
           notifyCmd ? null,
           suppressedNotifications ? [ ],
@@ -1403,11 +1402,7 @@ args@{
           hasMdReminder = configReminderInterval != null;
           hasStyleText = styleText != "";
 
-          isolationDesc =
-            if isolationSandboxDescription != null then
-              isolationSandboxDescription
-            else
-              "firejail sandbox (project repo + nxcore + ~/.${agentName} + nx inputs only). If the user explicitly grants access to a path or says they have added it to the sandbox, attempt the access directly - do not preemptively refuse.";
+          isolationDesc = "firejail sandbox (project repo + nxcore + ~/.${agentName} + nx inputs only; /etc and /var restricted; D-Bus filtered to notifications). If the user explicitly grants access to a path or says they have added it to the sandbox, attempt the access directly - do not preemptively refuse. The guardrail enforces the actual boundary; do not second-guess it.";
 
           contextBody = ''
             data = load()

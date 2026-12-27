@@ -975,7 +975,6 @@ in
           recentMessagesOnCompact = recentMessagesOnCompact;
           enablePostCompact = true;
           writeTranscriptPath = false;
-          isolationSandboxDescription = "firejail sandbox (project repo + nxcore + ~/.claude + nx inputs only; /etc and /var restricted; D-Bus filtered to notifications). If the user explicitly grants access to a path or says they have added it to the sandbox, attempt the access directly - do not preemptively refuse. The guardrail enforces the actual boundary; Claude should not second-guess it.";
           agentConfigPath = "${config.home.homeDirectory}/.claude/CLAUDE.md";
           notifyCmd = self.notifyUser {
             inherit pkgs;
