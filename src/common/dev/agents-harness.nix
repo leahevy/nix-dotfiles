@@ -914,9 +914,17 @@ args@{
                             + _SANDBOX_EXTRA_DIRS
                         )
                         if not any(under(resolved, r) or resolved == r for r in _sb):
+                            _add_dir = resolved
+                            while os.path.splitext(os.path.basename(_add_dir))[1] and os.path.dirname(_add_dir) != _add_dir:
+                                _add_dir = os.path.dirname(_add_dir)
+                            _add_dir_noext = _add_dir
+                            while _add_dir != os.sep and not os.path.exists(_add_dir):
+                                _add_dir = os.path.dirname(_add_dir)
+                            if _add_dir == os.sep or os.path.dirname(_add_dir) == os.sep or _add_dir == HOME:
+                                _add_dir = _add_dir_noext
                             deny(
                                 "path " + resolved + " is not accessible in the firejail sandbox. "
-                                "Tell the user they can add the path with: ${agentName} --add-dir " + resolved + ". "
+                                "Tell the user they can add the path with: ${agentName} --add-dir " + _add_dir + ". "
                                 "For full host access, the user can restart this session with ${agentName}-unsafe."
                             )
                     return False
