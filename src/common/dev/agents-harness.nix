@@ -700,15 +700,50 @@ args@{
           agentConfigPath ? null,
           notifyCmd ? null,
           suppressedNotifications ? [ ],
+          readTools ? [ ],
+          writeEditTools ? [ ],
+          bashTools ? [ ],
+          webFetchTools ? [ ],
+          webSearchTools ? [ ],
+          bashCmdField ? "",
+          webFetchUrlField ? "",
+          webSearchQueryField ? "",
+          agentConfigHome ? null,
+          agentSessionToolResultsParts ? null,
         }:
         let
           agentNameUpper = lib.strings.toUpper agentName;
           hookLib = getPythonHookLib { inherit agentName; };
+          agentConfigHomeRel = if agentConfigHome != null then agentConfigHome else ".${agentName}";
+          toolResultsCheck =
+            if agentSessionToolResultsParts == null then
+              ""
+            else
+              let
+                parts = agentSessionToolResultsParts;
+                len = builtins.length parts;
+                indexChecks = lib.filter (s: s != "") (
+                  lib.imap0 (
+                    i: part: if part == null then "" else "_rel[${builtins.toString i}] == ${builtins.toJSON part}"
+                  ) parts
+                );
+                lenCheck = "len(_rel) >= ${builtins.toString len}";
+                allChecks = [ lenCheck ] ++ indexChecks;
+              in
+              lib.concatStringsSep " and " allChecks;
 
           guardrailBody = ''
             NXCONFIG = os.path.join(HOME, ".config", "nx", "nxconfig")
             AGENT_TMP = os.path.realpath(os.path.join("/tmp", "${agentName}-" + str(os.getuid())))
-            AGENT_HOME = os.path.realpath(os.path.join(HOME, ".${agentName}"))
+            AGENT_HOME = os.path.realpath(os.path.join(HOME, "${agentConfigHomeRel}"))
+            READ_TOOLS = set(${builtins.toJSON readTools})
+            WRITE_TOOLS = set(${builtins.toJSON writeEditTools})
+            BASH_TOOLS = set(${builtins.toJSON bashTools})
+            WEBFETCH_TOOLS = set(${builtins.toJSON webFetchTools})
+            WEBSEARCH_TOOLS = set(${builtins.toJSON webSearchTools})
+            BASH_CMD_FIELD = ${builtins.toJSON bashCmdField}
+            WEBFETCH_URL_FIELD = ${builtins.toJSON webFetchUrlField}
+            WEBSEARCH_QUERY_FIELD = ${builtins.toJSON webSearchQueryField}
             NX_INPUT_ROOTS = [
                 "/etc/nx/inputs",
                 os.path.join(HOME, ".local", "share", "nx", "inputs"),
@@ -1218,23 +1253,25 @@ args@{
             cwd_root = run([GIT, "-C", cwd, "rev-parse", "--show-toplevel"], cwd)
             NX_AGENTS_PLANS_DIR = os.environ.get("NX_AGENTS_PLANS_DIR") or os.path.join(HOME, ".local", "share", "nx", "agents", "plans", cwd.replace("/", "-").replace(".", "-"))
             path = tool_path(data)
-            cmd = tool_input(data).get("command") or ""
-            url = tool_input(data).get("url") or ""
             tool_name = data.get("tool_name") or ""
+            cmd = (tool_input(data).get(BASH_CMD_FIELD) or "") if tool_name in BASH_TOOLS else ""
+            url = (tool_input(data).get(WEBFETCH_URL_FIELD) or "") if tool_name in WEBFETCH_TOOLS else ""
 
             BAKED_WEB_DOMAINS = set(${builtins.toJSON bakedWebDomains})
             ALLOWED_WEB_PATTERNS = ${builtins.toJSON allowedWebPatterns}
 
             ${lib.concatStringsSep "\n" extraPreToolDenyBlocks}
-            if tool_name == "WebSearch":
-                query = tool_input(data).get("query") or ""
-                if re.search(r"/\.config/nx/nxconfig|\.\./nxconfig", query):
-                    ask("WebSearch query references nxconfig: " + query)
-                if SECRET_FILE.search(query):
-                    ask("WebSearch query contains a secret file path: " + query)
-                allow("WebSearch")
+            ${lib.optionalString (webSearchTools != [ ]) ''
+              if tool_name in WEBSEARCH_TOOLS:
+                  query = tool_input(data).get(WEBSEARCH_QUERY_FIELD) or ""
+                  if re.search(r"/\.config/nx/nxconfig|\.\./nxconfig", query):
+                      ask("WebSearch query references nxconfig: " + query)
+                  if SECRET_FILE.search(query):
+                      ask("WebSearch query contains a secret file path: " + query)
+                  allow("WebSearch")
+            ''}
 
-            if tool_name == "WebFetch" and url:
+            if tool_name in WEBFETCH_TOOLS and url:
                 try:
                     from urllib.parse import urlparse
                     domain = urlparse(url).netloc.lower()
@@ -1250,7 +1287,7 @@ args@{
             AGENT_INSTRUCTION_FILES = frozenset(["AGENTS.md"] + ${builtins.toJSON additionalInstructionFiles})
             if path:
                 target = resolve(cwd, path)
-                if (tool_name in ("Read", "Write", "Edit")
+                if (tool_name in (READ_TOOLS | WRITE_TOOLS)
                         and os.path.basename(target) in AGENT_INSTRUCTION_FILES
                         and cwd_root
                         and os.path.realpath(target) == os.path.join(cwd_root, os.path.basename(target))):
@@ -1261,24 +1298,24 @@ args@{
                         allow("nxconfig markdown or flake file: " + target)
                     else:
                         deny("access to nxconfig is off-limits: " + target)
-                if tool_name == "Read" and any(under(target, r) for r in NX_INPUT_ROOTS):
+                if tool_name in READ_TOOLS and any(under(target, r) for r in NX_INPUT_ROOTS):
                     allow("read from nx inputs")
                 if under(os.path.realpath(target), AGENT_TMP):
                     allow("access to ${agentName} temp directory")
                 if any(under(target, d) for d in EXTRA_DIR_DENY):
-                    if tool_name == "Read" and under(target, "/nix/store"):
+                    if tool_name in READ_TOOLS and under(target, "/nix/store"):
                         ask("reading from nix store: " + target)
                     deny("access to disallowed directory: " + target)
                 if any(under(target, secret) for secret in SECRET_DIRS):
                     deny("access to secret material is blocked: " + target)
                 if SECRET_FILE.search(target):
                     deny("access to secret material is blocked: " + target)
-                if tool_name in ("Read", "Write", "Edit") and under(target, NX_AGENTS_PLANS_DIR):
+                if tool_name in (READ_TOOLS | WRITE_TOOLS) and under(target, NX_AGENTS_PLANS_DIR):
                     allow("access to the agents plans dir")
                 for pattern in EXTRA_PATH_DENY:
                     if re.search(pattern, target):
                         deny("path denied by guardrailDisallowedPaths: " + target)
-                if ISOLATION == "sandbox" and tool_name in ("Read", "Write", "Edit"):
+                if ISOLATION == "sandbox" and tool_name in (READ_TOOLS | WRITE_TOOLS):
                     _home = os.path.expanduser("~")
                     _nxcore = os.path.join(_home, ".config", "nx", "nxcore")
                     _sandbox_roots = (
@@ -1295,27 +1332,31 @@ args@{
                             "Tell the user they can add the path with: ${agentName} --add-dir " + target + ". "
                             "For full host access, the user can restart this session with ${agentName}-unsafe."
                         )
-                if tool_name == "Read":
-                    real_target = os.path.realpath(target)
-                    if cwd_root and under(real_target, os.path.realpath(cwd_root)):
-                        allow("read within project")
-                    _rel = real_target[len(AGENT_HOME):].lstrip(os.sep).split(os.sep) if under(real_target, AGENT_HOME) else []
-                    if len(_rel) >= 4 and _rel[0] == 'projects' and _rel[3] == 'tool-results':
-                        allow("read from agent tool-results directory")
-                    try:
-                        parent = real_target if os.path.isdir(real_target) else os.path.dirname(real_target)
-                        r = subprocess.run([GIT, "-C", parent, "rev-parse", "--show-toplevel"],
-                                           capture_output=True, text=True, timeout=3)
-                        raw = r.stdout.strip()
-                        if raw and cwd_root:
-                            git_root = os.path.realpath(raw)
-                            nxconfig_norm = os.path.realpath(NXCONFIG)
-                            if not (under(git_root, nxconfig_norm) or git_root == nxconfig_norm):
-                                if not any(under(git_root, d) or git_root == d for d in EXTRA_DIR_DENY):
-                                    allow("read within git repo")
-                    except Exception:
-                        pass
-                if tool_name != "Read":
+                ${lib.optionalString (readTools != [ ]) ''
+                  if tool_name in READ_TOOLS:
+                          real_target = os.path.realpath(target)
+                          if cwd_root and under(real_target, os.path.realpath(cwd_root)):
+                              allow("read within project")
+                          _rel = real_target[len(AGENT_HOME):].lstrip(os.sep).split(os.sep) if under(real_target, AGENT_HOME) else []
+                          ${lib.optionalString (agentSessionToolResultsParts != null) "if ${toolResultsCheck}:"}
+                              ${lib.optionalString (
+                                agentSessionToolResultsParts != null
+                              ) "allow(\"read from agent tool-results directory\")"}
+                          try:
+                              parent = real_target if os.path.isdir(real_target) else os.path.dirname(real_target)
+                              r = subprocess.run([GIT, "-C", parent, "rev-parse", "--show-toplevel"],
+                                                 capture_output=True, text=True, timeout=3)
+                              raw = r.stdout.strip()
+                              if raw and cwd_root:
+                                  git_root = os.path.realpath(raw)
+                                  nxconfig_norm = os.path.realpath(NXCONFIG)
+                                  if not (under(git_root, nxconfig_norm) or git_root == nxconfig_norm):
+                                      if not any(under(git_root, d) or git_root == d for d in EXTRA_DIR_DENY):
+                                          allow("read within git repo")
+                          except Exception:
+                              pass
+                ''}
+                if tool_name not in READ_TOOLS:
                     ask("unhandled path operation; review before allowing: " + target)
 
             if cmd:
@@ -1425,6 +1466,21 @@ args@{
             if not path and not cmd:
                 ask("unhandled tool call; review before allowing: " + tool_name)
           '';
+
+          guardrailBodyValidated = builtins.deepSeq [
+            (lib.throwIf (
+              bashTools != [ ] && bashCmdField == ""
+            ) "buildHarnessScript: bashTools is non-empty but bashCmdField is not set!")
+            (lib.throwIf (
+              webFetchTools != [ ] && webFetchUrlField == ""
+            ) "buildHarnessScript: webFetchTools is non-empty but webFetchUrlField is not set!")
+            (lib.throwIf (
+              webSearchTools != [ ] && webSearchQueryField == ""
+            ) "buildHarnessScript: webSearchTools is non-empty but webSearchQueryField is not set!")
+            (lib.throwIf (
+              readTools != [ ] && agentSessionToolResultsParts == null
+            ) "buildHarnessScript: readTools is non-empty but agentSessionToolResultsParts is not set!")
+          ] guardrailBody;
 
           hasStyle = styleText != "" && styleReminderInterval != null;
           hasMdReminder = configReminderInterval != null;
@@ -1709,7 +1765,7 @@ args@{
         in
         {
           inherit getPythonHookLib;
-          preToolScript = mkPythonHook hookLib "nx-${agentName}-guardrail" guardrailBody;
+          preToolScript = mkPythonHook hookLib "nx-${agentName}-guardrail" guardrailBodyValidated;
           sessionStartScript = mkPythonHook hookLib "nx-${agentName}-context" contextBody;
           precompactScript =
             if enablePostCompact then

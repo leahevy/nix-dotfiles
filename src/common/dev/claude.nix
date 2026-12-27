@@ -942,6 +942,24 @@ in
           disallowedCommands = config.nx.common.dev.agents.guardrailDisallowedCommands;
           allowedEnvVars = config.nx.common.dev.agents.guardrailAllowedEnvVars;
           allowedWebPatterns = config.nx.common.dev.claude.allowedWebFetchDomains;
+          readTools = [ "Read" ];
+          writeEditTools = [
+            "Write"
+            "Edit"
+            "NotebookEdit"
+          ];
+          bashTools = [ "Bash" ];
+          webFetchTools = [ "WebFetch" ];
+          webSearchTools = [ "WebSearch" ];
+          bashCmdField = "command";
+          webFetchUrlField = "url";
+          webSearchQueryField = "query";
+          agentSessionToolResultsParts = [
+            "projects"
+            null
+            null
+            "tool-results"
+          ];
           heredocWritingBlockedMessage = "heredoc file writing is blocked; use the Write or Edit tool for file writes";
           additionalInstructionFiles = [ "CLAUDE.md" ];
           autoAllowTools = [
