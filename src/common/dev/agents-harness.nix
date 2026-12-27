@@ -677,10 +677,6 @@ args@{
           disallowedDirs,
           disallowedCommands,
           allowedEnvVars,
-          allowFork,
-          allowNested,
-          maxConcurrent,
-          delegateEnabled,
           bakedWebDomains ? defaultBakedWebDomains,
           allowedWebPatterns ? [ ],
           extraPreToolDenyBlocks ? [ ],
@@ -1739,11 +1735,10 @@ args@{
             hooks = { };
           },
           suppressedNotifications ? [ ],
-          delegateEnabled ? false,
-          allowNested ? false,
           styleText ? "",
         }:
         let
+          agentsCfg = config.nx.common.dev.agents;
           launcherResult = buildLauncherScripts {
             inherit
               agentName
@@ -1764,12 +1759,9 @@ args@{
               ;
           };
           subagentResult = buildSubagentStartHookEntries {
-            inherit
-              agentName
-              delegateEnabled
-              allowNested
-              styleText
-              ;
+            inherit agentName styleText;
+            delegateEnabled = agentsCfg.delegateToSubagents;
+            allowNested = agentsCfg.allowNestedSubagents;
           };
         in
         {

@@ -575,6 +575,12 @@ in
       description = "Default agent type Claude spawns for general subagent work.";
     };
 
+    maxConcurrentSubagents = lib.mkOption {
+      type = lib.types.nullOr lib.types.ints.positive;
+      default = null;
+      description = "Maximum subagents Claude may run concurrently, overrides agents.maxConcurrentSubagents when set.";
+    };
+
     webSearchAgentModel = lib.mkOption {
       type = lib.types.nullOr (
         lib.types.enum [
@@ -727,7 +733,12 @@ in
       let
         delegateEnabled = config.nx.common.dev.agents.delegateToSubagents;
         agentModel = config.nx.common.dev.claude.subagentModel;
-        maxAgents = config.nx.common.dev.agents.maxConcurrentSubagents;
+        claudeMaxAgents = config.nx.common.dev.claude.maxConcurrentSubagents;
+        maxAgents =
+          if claudeMaxAgents != null then
+            claudeMaxAgents
+          else
+            config.nx.common.dev.agents.maxConcurrentSubagents;
         allowFork = config.nx.common.dev.agents.allowForkSubagents;
         allowNested = config.nx.common.dev.agents.allowNestedSubagents;
         defaultAgentType = config.nx.common.dev.claude.defaultSubagentType;
@@ -930,10 +941,6 @@ in
           disallowedDirs = config.nx.common.dev.agents.guardrailDisallowedDirectories;
           disallowedCommands = config.nx.common.dev.agents.guardrailDisallowedCommands;
           allowedEnvVars = config.nx.common.dev.agents.guardrailAllowedEnvVars;
-          allowFork = allowFork;
-          allowNested = allowNested;
-          maxConcurrent = maxAgents;
-          delegateEnabled = delegateEnabled;
           allowedWebPatterns = config.nx.common.dev.claude.allowedWebFetchDomains;
           heredocWritingBlockedMessage = "heredoc file writing is blocked; use the Write or Edit tool for file writes";
           additionalInstructionFiles = [ "CLAUDE.md" ];
@@ -1309,8 +1316,6 @@ in
           extraSetup = [ "export CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1" ];
           passthroughPairFlags = [ "--plugin-dir" ];
           inherit sounds suppressedNotifications;
-          delegateEnabled = delegateToSubagents;
-          allowNested = allowNestedSubagents;
           inherit styleText;
         };
         inherit (agentHarness) wrapperOptionParsingScript commonSetupScript mkSandboxExecBody;
