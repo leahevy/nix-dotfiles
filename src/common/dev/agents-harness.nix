@@ -664,6 +664,7 @@ args@{
             mkdir -p "$NX_AGENTS_PLANS_DIR/tmp"
             ${lib.optionalString (agentStateDir != null) ''mkdir -p "$HOME/${agentStateDir}"''}
             ${lib.optionalString self.isLinux ''
+              mkdir -p "''${XDG_RUNTIME_DIR:-/run/user/$(${pkgs.coreutils}/bin/id -u)}/nx-${agentName}"
               mkdir -p "''${XDG_RUNTIME_DIR:-/run/user/$(${pkgs.coreutils}/bin/id -u)}/nvim-sockets"
             ''}
             export NX_AGENTS_PLANS_DIR
