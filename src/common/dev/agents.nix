@@ -20,11 +20,6 @@ let
     "PostCompact"
     "Elicitation"
   ];
-
-  soundHookEventsDisabledByDefault = [
-    "Stop"
-    "Notification"
-  ];
 in
 {
   name = "agents";
@@ -282,7 +277,7 @@ in
                 event:
                 lib.mkOption {
                   type = lib.types.bool;
-                  default = !builtins.elem event soundHookEventsDisabledByDefault;
+                  default = true;
                   description = "Play a sound on the ${event} hook.";
                 }
               );

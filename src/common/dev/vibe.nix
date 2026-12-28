@@ -347,11 +347,41 @@ in
           )}
         '';
 
-        launcherScripts = self.common.dev.agents-harness.exports.buildLauncherScripts {
+        harnessResult = self.common.dev.agents-harness.exports.buildAgentHarness {
           agentName = "vibe";
+          inherit config;
           fjProfileName = "vibe.profile";
+          sounds = sharedAgents.sounds;
+          soundEventsDisabledByDefault = [
+            "StopFailure"
+            "Notification"
+            "PermissionRequest"
+            "PermissionDenied"
+            "PostToolUseFailure"
+            "TaskCompleted"
+            "PreCompact"
+            "PostCompact"
+            "Elicitation"
+          ];
         };
-        inherit (launcherScripts) wrapperOptionParsingScript commonSetupScript mkSandboxExecBody;
+        inherit (harnessResult) wrapperOptionParsingScript commonSetupScript mkSandboxExecBody;
+
+        vibeEventSoundMap = {
+          notification = "Stop";
+        };
+
+        hooksTomlText = lib.concatStrings (
+          lib.mapAttrsToList (
+            vibeEvent: generalEvent:
+            lib.optionalString (harnessResult.soundHookEntries ? ${generalEvent}) ''
+              [[hooks]]
+              name = "sound-${vibeEvent}"
+              type = "${vibeEvent}"
+              command = "${harnessResult.soundScript} ${generalEvent}"
+
+            ''
+          ) vibeEventSoundMap
+        );
         sandboxExecBody = mkSandboxExecBody false;
         sandboxExecBodyDebug = mkSandboxExecBody true;
 
@@ -390,9 +420,14 @@ in
           vibe-debug
         ];
 
-        home.file = lib.mkIf (mergedContext != "") {
-          ".vibe/AGENTS.md".text = mergedContext;
-        };
+        home.file = lib.mkMerge [
+          (lib.mkIf (mergedContext != "") {
+            ".vibe/AGENTS.md".text = mergedContext;
+          })
+          (lib.mkIf (hooksTomlText != "") {
+            ".vibe/hooks.toml".text = hooksTomlText;
+          })
+        ];
 
         home.activation = {
           mergeVibeConfig = (self.hmLib config).dag.entryAfter [ "writeBoundary" ] ''

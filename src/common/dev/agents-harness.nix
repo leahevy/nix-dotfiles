@@ -290,6 +290,10 @@ args@{
             hooks = { };
           },
           suppressedNotifications ? [ ],
+          disabledByDefault ? [
+            "Stop"
+            "Notification"
+          ],
         }:
         let
           soundFileMap = {
@@ -305,7 +309,9 @@ args@{
             Elicitation = "dialog-information.oga";
           };
           activeSoundHooks = lib.optionalAttrs sounds.enable (
-            lib.filterAttrs (event: _: sounds.hooks.${event} or false) soundFileMap
+            lib.filterAttrs (
+              event: _: (sounds.hooks.${event} or false) && !(lib.elem event disabledByDefault)
+            ) soundFileMap
           );
           resolvedSoundSink =
             if sounds.sink == null || !self.isLinux then
@@ -1816,6 +1822,10 @@ args@{
             hooks = { };
           },
           suppressedNotifications ? [ ],
+          soundEventsDisabledByDefault ? [
+            "Stop"
+            "Notification"
+          ],
           styleText ? "",
         }:
         let
@@ -1838,6 +1848,7 @@ args@{
               sounds
               suppressedNotifications
               ;
+            disabledByDefault = soundEventsDisabledByDefault;
           };
           subagentResult = buildSubagentStartHookEntries {
             inherit agentName styleText;
@@ -1848,6 +1859,7 @@ args@{
         {
           inherit (launcherResult) wrapperOptionParsingScript commonSetupScript mkSandboxExecBody;
           soundHookEntries = soundResult.entries;
+          soundScript = soundResult.soundScript;
           subagentHookEntries = subagentResult;
         };
     in
