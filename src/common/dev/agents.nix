@@ -565,7 +565,13 @@ in
             "When asked to look at or modify a .nix file by name, look for it in the current git repository, not in dotfiles or config directories under the home directory. Nix configuration lives in the project repository. The only exception is when the current project itself is a dotfiles or home-manager repository, or when the project has no flake.nix and the file is clearly not part of any nix module tree."
             "Agent tool config directories (~/.claude/, ~/.vibe/, and equivalents) are managed externally at build time. Never write files there directly. If the user asks to add a skill, agent, or any config file under those directories, tell them to add it through whatever configuration system manages the agent setup for this project and rebuild."
             "Before acting on any request, match it against the descriptions of the injected skills, not only at the start of the session. If a skill's description covers the request, invoke that skill and follow its steps exactly before doing the work yourself. Treat a matching skill as mandatory, not optional."
-            "For code review and diff scanning tasks, use the injected review skills rather than any built-in code review commands the tool provides."
+            [
+              "For code review and diff scanning tasks, use the injected review skills rather than any built-in code review commands the tool provides."
+              "use `review-pre-push-head` to scan commits about to be pushed"
+              "use `review-merge-request-head` to review a branch before merging"
+              "use the `-cached` variants for staged-only reviews when no upstream branch is available"
+              "use the `-workdir` variants to review uncommitted working directory changes"
+            ]
             "When asked for time estimates, base them on the project's own commit history (commit frequency, typical diff sizes, how long similar changes took) rather than generic human-based estimates."
             "When asked to suggest a commit message, first run `git --no-pager log --oneline -10` to read the ten most recent commit messages, then write exactly one line in the same style and capitalisation. No body, no bullet points, no subject/body split."
             "Verification is the user's job; do not prompt them about it."
@@ -576,6 +582,9 @@ in
               "If the denial message tells you how to do it instead, follow that guidance and proceed that way."
               "You may still continue with the rest of the task through means that do not involve the denied action."
             ]
+            "Use the conversation as initial context, then read only the files and local context required to complete the request."
+            "Batch all changes into as few operations as possible."
+            "Don't analyse too much on first feasibility questions to avoid wasting tokens."
           ];
           "80 - Misc" = [
             "Use the `date` command when working with dates or times."
@@ -647,8 +656,10 @@ in
               "A short setup prefix that changes context for the following command (e.g. `cd dir && command`) is also fine."
               "The anti-pattern to avoid is: `echo \"=== step 1 ===\" && do-step-1 && echo \"=== step 2 ===\" && do-step-2`. Run `do-step-1` alone first, then `do-step-2` in a separate call."
             ]
+            "Never combine multiple commands into a single shell call using if-else, loops, or command substitution. Run each simple command on its own; if branching logic is genuinely required, write a script file instead."
+            "rm -rf is blocked; use individual rm per file and rmdir for empty directories."
             "In shell commands, write full literal values rather than assigning them to shell variables first. Never define a variable inline to hold a path or any other value and then use it in the same command chain: both `F=/some/path; ls $F` and `F=/some/path && ls $F` are forbidden. Write `ls /some/path` directly. Inline variable assignments followed by variable use will be denied."
-            "Never create or write files via shell output redirection (`>` or `>>`), including empty-file creation patterns like `cat > file < /dev/null`. To create an empty file use `touch /path/to/file`; to write content use the available file write tools."
+            "Never create or write files via shell output redirection (`>` or `>>`) or heredocs (e.g. `cat >> file <<'EOF' ... EOF`), including empty-file creation patterns like `cat > file < /dev/null`. To create an empty file use `touch /path/to/file`; to write content use the available file write tools."
             "Never run Python scripts inline (e.g. `python3 -c '...'`) or by writing a `.py` script file and executing it. Use dedicated file-reading tools, jq/yq/rg, and simple targeted shell commands instead, one at a time."
           ];
         };

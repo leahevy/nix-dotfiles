@@ -114,9 +114,11 @@ in
 
       nx.common.dev.vibe.instructions = lib.mkOrder 200 {
         "90 - Vibe" = [
-          "$NX_AGENTS_PLANS_DIR is always set by the vibe wrapper to the full repo-scoped plans directory (e.g. ~/.local/share/nx/agents/plans/-home-user--project); it already contains the slug and is the plans dir itself, not a parent. Use it directly: `mkdir -p $NX_AGENTS_PLANS_DIR/archive && mkdir -p $NX_AGENTS_PLANS_DIR/tmp && ls $NX_AGENTS_PLANS_DIR`. Never create archive or tmp outside this path."
+          "$NX_AGENTS_PLANS_DIR is always set by the vibe wrapper to the full repo-scoped plans directory (e.g. ~/.local/share/nx/agents/plans/-home-user--project); it already contains the slug and is the plans dir itself, not a parent. This overrides session start step 2: run exactly this command and nothing else: `mkdir -p $NX_AGENTS_PLANS_DIR/archive && mkdir -p $NX_AGENTS_PLANS_DIR/tmp && ls $NX_AGENTS_PLANS_DIR`. Never wrap it in an if-else, never compute a slug with tr or any other command, never construct the path manually."
           "When a plan is finished or abandoned, move its file into the 'archive' subdirectory of the plans directory instead of deleting it, so only active plans stay at the top level."
           "The 'tmp' subdirectory of the plans directory is a session-spanning scratch area for this project. Use it when you need to create intermediate files that must survive across sessions."
+          "Under the agents plans directory (NX_AGENTS_PLANS_DIR), read plan files with the read_file tool and create or change their contents only with the write_file and edit tools, never with sed or shell redirection. Read-only shell commands (ls, rg, grep, cat) are allowed there, for example to find still-open plans. mv and rm are allowed only when every path stays inside the plans directory, for example to archive a finished plan into the archive subdirectory or remove a stale one. Do not run other mutating shell commands against plan files."
+          "For one-off scripts and ephemeral working files you will discard within the same session, use the session scratchpad at $VIBE_TMP (/tmp/vibe-<uid>) instead of $NX_AGENTS_PLANS_DIR/tmp. The scratchpad is NOT the plans directory. They are completely separate. Never use the scratchpad path as the plans directory or create archive/tmp subdirectories inside it."
         ];
       };
     };

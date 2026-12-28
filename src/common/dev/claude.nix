@@ -765,9 +765,6 @@ in
         ];
         baseInstructions = {
           "90 - Claude" = [
-            "Use the conversation as initial context, then read only the files and local context required to complete the request."
-            "Batch all changes into as few operations as possible."
-            "Don't analyse too much on first feasibility questions to avoid wasting tokens."
             "If a background event (task notification, agent message, command result) triggers a turn but you have already reported everything relevant to the user in a prior response this session, run Bash 'true' as a no-op instead of repeating yourself. Use description: 'Background task completed' on the Bash call. Do not also write text; the no-op is the entire response."
             "If a tool call fails only because its approval could not be delivered (a transient approval-path error asking to try again, never a nonzero exit code or other tool error), silently reissue it up to three times before telling the user, and do not print that message."
             (
@@ -812,16 +809,9 @@ in
           ++ [
             "$NX_AGENTS_PLANS_DIR is always set by the claude wrapper to the full repo-scoped plans directory (e.g. ~/.local/share/nx/agents/plans/-home-user--project); it already contains the slug and is the plans dir itself, not a parent. Use it directly: `mkdir -p $NX_AGENTS_PLANS_DIR/archive && mkdir -p $NX_AGENTS_PLANS_DIR/tmp && ls $NX_AGENTS_PLANS_DIR`. Never create archive or tmp outside this path. The Read tool does not expand environment variables; to read a plan file, first run Bash 'echo $NX_AGENTS_PLANS_DIR' to get the literal path, then pass '<that-path>/<filename>' to Read. Never construct the path manually by guessing the home directory prefix."
             "For one-off scripts and ephemeral working files you will discard within the same session, use the session scratchpad path the harness injects at the top of the system prompt (the /tmp/claude-<uid>/... path) instead of $NX_AGENTS_PLANS_DIR/tmp. The session scratchpad (/tmp/claude-<uid>/...) is NOT the plans directory. They are completely separate. Never use the session scratchpad path as the plans directory or create archive/tmp subdirectories inside it."
-            "rm -rf is blocked; use individual rm per file and rmdir for empty directories."
-            "Never write file content via shell heredocs (e.g. cat >> file <<'EOF' ... EOF) or via shell output redirection (`>` or `>>`). These are hard rules with no exceptions: always use the Write or Edit tool for file writes."
           ]
           ++ [
-            (
-              [
-                "For code review and diff scanning tasks, use the injected review skills instead of the built-in /code-review or /simplify slash commands."
-              ]
-              ++ reviewSkillGuidanceItems
-            )
+            "For code review and diff scanning tasks, use the injected review skills instead of the built-in /code-review or /simplify slash commands."
           ];
         }
         // lib.optionalAttrs delegateEnabled {
