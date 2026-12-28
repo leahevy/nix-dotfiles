@@ -91,7 +91,9 @@ args@{
 
           def load(strict=False):
               try:
-                  return json.loads(sys.stdin.read() or "{}")
+                  _raw = sys.stdin.read() or "{}"
+                  debug_log("input", _raw)
+                  return json.loads(_raw)
               except Exception:
                   if strict:
                       deny("guardrail could not parse the hook input")
@@ -105,21 +107,25 @@ args@{
 
 
           def deny(reason, event=None):
+              debug_log("deny", reason)
               notify("deny")
               emit({"decision": "deny", "reason": reason})
 
 
           def ask(reason, event=None):
+              debug_log("ask", reason)
               notify("ask")
               emit({"decision": "ask", "reason": reason})
 
 
           def allow(reason, event=None):
+              debug_log("allow", reason)
               notify("allow")
               emit({"decision": "allow", "reason": reason})
 
 
           def context(text, event="session_start"):
+              debug_log("context", event)
               sys.stdout.write(text + "\n")
               notify("context")
               sys.exit(0)
@@ -238,6 +244,25 @@ args@{
                       files_out.append(prefix + name)
               files_out.sort()
               return "\n".join(files_out)
+
+
+          _DEBUG = bool(os.environ.get("NX_${lib.strings.toUpper agentName}_DEBUG"))
+          _DEBUG_PATH = os.path.join(
+              os.environ.get("XDG_STATE_HOME") or os.path.join(HOME, ".local", "state"),
+              "nx-${agentName}",
+              "debug-" + os.environ.get("NX_${lib.strings.toUpper agentName}_DEBUG_TS", "unknown") + ".log",
+          ) if _DEBUG else None
+
+
+          def debug_log(tag, text=""):
+              if not _DEBUG:
+                  return
+              try:
+                  _line = json.dumps({"ts": datetime.now().strftime("%Y-%m-%dT%H:%M:%S"), "pid": os.getpid(), "hook": os.path.basename(sys.argv[0]), "tag": tag, "data": text}) + "\n"
+                  with open(_DEBUG_PATH, "a") as _fh:
+                      _fh.write(_line)
+              except Exception:
+                  pass
         '';
 
       mkPythonHook =
@@ -301,6 +326,7 @@ args@{
           ],
         }:
         let
+          agentNameUpper = lib.strings.toUpper agentName;
           soundFileMap = {
             Stop = "message-new-instant.oga";
             StopFailure = "dialog-warning.oga";
@@ -377,6 +403,12 @@ args@{
             else
               ''
                 _event="$1"
+                if [ -n "''${NX_${agentNameUpper}_DEBUG:-}" ]; then
+                  _dbg_dir="''${XDG_STATE_HOME:-$HOME/.local/state}/nx-${agentName}"
+                  _dbg_ts="''${NX_${agentNameUpper}_DEBUG_TS:-unknown}"
+                  mkdir -p "$_dbg_dir" 2>/dev/null || true
+                  printf '{"ts":"%s","pid":"%s","hook":"sound","tag":"sound","data":"%s"}\n' "$(date '+%Y-%m-%dT%H:%M:%S' 2>/dev/null)" "$$" "$_event" >> "$_dbg_dir/sound-$_dbg_ts.log" 2>/dev/null || true
+                fi
                 case "$_event" in
                   ${cases}
                   *) exit 0 ;;
@@ -654,6 +686,10 @@ args@{
               exit 1
             fi
             export ${agentNameUpper}_ISOLATION_CONTEXT=sandbox
+            ${lib.optionalString debug ''
+              export NX_${agentNameUpper}_DEBUG=1
+              export NX_${agentNameUpper}_DEBUG_TS=$(date +%Y%m%dT%H%M%S)
+            ''}
             _uid=$(id -u)
             mkdir -p "/tmp/${agentName}-$_uid"
             _rpath=$(realpath "$git_root" 2>/dev/null || printf '%s' "$git_root")
@@ -788,6 +824,7 @@ args@{
                     _sounds = {${soundMap}}
                     _sound = _sounds.get(action)
                     if _sound:
+                        debug_log("sound", action)
                         try:
                             import subprocess as _sp
                             _sp.Popen(["${soundScript}", _sound], stdout=_sp.DEVNULL, stderr=_sp.DEVNULL, start_new_session=True)
@@ -1767,8 +1804,10 @@ args@{
             if not message:
                 sys.exit(0)
             if message in SUPPRESSED_MESSAGES:
+                debug_log("notify_suppressed", message)
                 sys.exit(0)
 
+            debug_log("notify_send", message)
             subprocess.run(NOTIFY_CMD, shell=True, env=dict(os.environ, NX_${agentNameUpper}_MSG=message))
           '';
 
@@ -1842,7 +1881,10 @@ args@{
             ''}
 
             if sections:
+                debug_log("reminder_inject", str(len(sections)) + " sections")
                 sys.stdout.write("\n\n".join(sections) + "\n")
+            else:
+                debug_log("reminder_skip", "")
             sys.exit(0)
           '';
 
