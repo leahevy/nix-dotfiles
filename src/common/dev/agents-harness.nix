@@ -689,6 +689,7 @@ args@{
                 --whitelist="$HOME/.config/nx/nxcore" \
                 --read-only="$HOME/.config/nx/nxcore" \
                 --whitelist="/tmp/${agentName}-$_uid" \
+                ${lib.optionalString (agentStateDir != null) ''--whitelist="$HOME/${agentStateDir}" \''}
                 "''${_extra_wl_args[@]}" \
                 ${runWhitelists}              $_data_bl $_run_bl \
                 -- "$@"
@@ -698,6 +699,7 @@ args@{
                 --whitelist="$git_root" \
                 --whitelist="$NX_AGENTS_PLANS_DIR" \
                 --whitelist="/tmp/${agentName}-$_uid" \
+                ${lib.optionalString (agentStateDir != null) ''--whitelist="$HOME/${agentStateDir}" \''}
                 "''${_extra_wl_args[@]}" \
                 ${runWhitelists}              $_data_bl $_run_bl \
                 -- "$@"

@@ -125,7 +125,6 @@ let
     "read-only \${HOME}/.claude/agents"
     "read-only \${HOME}/.claude/skills"
     "read-only \${HOME}/.claude/keybindings.json"
-    "whitelist \${HOME}/.local/state/nx-claude"
   ];
 in
 {
