@@ -70,6 +70,76 @@ in
       default = "default";
       description = "Default agent mode controlling tool approval behavior.";
     };
+
+    defaultModel = lib.mkOption {
+      type = lib.types.enum [
+        "mistral-5-0-flash"
+        "mistral-5-0-nano"
+        "mistral-medium-3.5"
+        "mistral-large-4-0"
+        "devstral-small"
+        "zai-glm-5-3"
+        "zai-glm-5-3-flash"
+        "deepseek-v4-1-flash-1017"
+        "local"
+      ];
+      default = "mistral-5-0-flash";
+      description = "Default model used by Vibe.";
+    };
+
+    autoCompactThreshold = lib.mkOption {
+      type = lib.types.int;
+      default = 175000;
+      description = "Global token count at which Vibe triggers context compaction.";
+    };
+
+    maxSubagents = lib.mkOption {
+      type = lib.types.nullOr lib.types.ints.positive;
+      default = null;
+      description = "Total subagent cap per session, null uses Vibe's built-in default.";
+    };
+
+    showThinkingNodes = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Show thinking trace blocks in the Vibe UI.";
+    };
+
+    collapseTurnDetails = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Collapse tool call detail blocks in the Vibe UI.";
+    };
+
+    showSubagentStatusList = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Show the subagent status list in the Vibe UI.";
+    };
+
+    enableStickyPrompt = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Keep the input box visible while scrolling in the Vibe UI.";
+    };
+
+    cursorBlink = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Enable cursor blinking in the Vibe UI.";
+    };
+
+    autoCopyToClipboard = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Automatically copy code blocks to the clipboard.";
+    };
+
+    voiceModeEnabled = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Enable voice mode in Vibe.";
+    };
   };
 
   submodules = {
@@ -138,10 +208,23 @@ in
         instructions,
         skills,
         defaultAgent,
+        defaultModel,
+        autoCompactThreshold,
+        maxSubagents,
+        showThinkingNodes,
+        collapseTurnDetails,
+        showSubagentStatusList,
+        enableStickyPrompt,
+        cursorBlink,
+        autoCopyToClipboard,
+        voiceModeEnabled,
         ...
       }:
       let
         sharedAgents = config.nx.common.dev.agents;
+        resolvedMaxSubagents = lib.max (
+          if maxSubagents != null then maxSubagents else sharedAgents.maxConcurrentSubagents
+        ) sharedAgents.maxConcurrentSubagents;
         renderMerged = self.common.dev.agents.exports.renderMerged;
         renderPrograms = self.common.dev.agents.exports.renderPrograms;
 
@@ -173,6 +256,21 @@ in
         nixSettings = (pkgs.formats.json { }).generate "vibe-nix-settings.json" (
           {
             default_agent = defaultAgent;
+            active_model = defaultModel;
+            auto_compact_threshold = autoCompactThreshold;
+            show_thinking_nodes = showThinkingNodes;
+            collapse_turn_details = collapseTurnDetails;
+            show_subagent_status_list = showSubagentStatusList;
+            enable_sticky_prompt = enableStickyPrompt;
+            cursor_blink = cursorBlink;
+            voice_mode_enabled = voiceModeEnabled;
+            disable_selection_animation = false;
+            enable_subagents = sharedAgents.maxConcurrentSubagents > 0;
+            max_subagents = resolvedMaxSubagents;
+            max_concurrent_subagents = sharedAgents.maxConcurrentSubagents;
+            theme = "ansi-dark";
+            autocopy_to_clipboard = autoCopyToClipboard;
+            include_commit_signature = false;
             enable_telemetry = false;
             skill_paths = [ "${self.user.home}/.vibe/skills" ];
             mcp_servers = mcpServersList;
