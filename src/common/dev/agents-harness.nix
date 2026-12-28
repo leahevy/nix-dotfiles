@@ -100,23 +100,28 @@ args@{
 
           def emit(obj):
               json.dump(obj, sys.stdout)
+              notify("emit")
               sys.exit(0)
 
 
           def deny(reason, event=None):
+              notify("deny")
               emit({"decision": "deny", "reason": reason})
 
 
           def ask(reason, event=None):
+              notify("ask")
               emit({"decision": "ask", "reason": reason})
 
 
           def allow(reason, event=None):
+              notify("allow")
               emit({"decision": "allow", "reason": reason})
 
 
           def context(text, event="session_start"):
               sys.stdout.write(text + "\n")
+              notify("context")
               sys.exit(0)
 
 
@@ -248,7 +253,7 @@ args@{
             "E231"
             "W503"
           ];
-        } (hookLib + "\n" + body);
+        } (hookLib + body);
 
       buildFirejailProfile =
         extraLines:
@@ -725,6 +730,8 @@ args@{
           agentConfigPath ? null,
           notifyCmd ? null,
           suppressedNotifications ? [ ],
+          soundScript ? null,
+          hookSounds ? { },
           readTools ? [ ],
           writeEditTools ? [ ],
           bashTools ? [ ],
@@ -737,6 +744,56 @@ args@{
           agentSessionToolResultsParts ? null,
         }:
         let
+          validHookSoundKeys = [
+            "emit"
+            "ask"
+            "deny"
+            "allow"
+            "context"
+          ];
+          notifyDef =
+            let
+              hookSoundKeys = builtins.attrNames hookSounds;
+              unknownKeys = builtins.filter (k: !builtins.elem k validHookSoundKeys) hookSoundKeys;
+              conflictingKeys = builtins.filter (
+                k:
+                builtins.elem k [
+                  "ask"
+                  "deny"
+                  "allow"
+                ]
+              ) hookSoundKeys;
+            in
+            if unknownKeys != [ ] then
+              throw "hookSounds contains unknown key(s): ${lib.concatStringsSep ", " unknownKeys}; allowed: ${lib.concatStringsSep ", " validHookSoundKeys}!"
+            else if builtins.elem "emit" hookSoundKeys && conflictingKeys != [ ] then
+              throw "hookSounds: 'emit' cannot be combined with ${lib.concatStringsSep ", " conflictingKeys} (would fire two sounds per decision)!"
+            else if hookSounds == { } || soundScript == null then
+              ''
+                def notify(action):
+                    pass
+
+
+              ''
+            else
+              let
+                soundMap = lib.concatStringsSep ", " (
+                  lib.mapAttrsToList (action: event: ''"${action}": "${event}"'') hookSounds
+                );
+              in
+              ''
+                def notify(action):
+                    _sounds = {${soundMap}}
+                    _sound = _sounds.get(action)
+                    if _sound:
+                        try:
+                            import subprocess as _sp
+                            _sp.run(["${soundScript}", _sound], timeout=5, capture_output=True)
+                        except Exception:
+                            pass
+
+
+              '';
           agentNameUpper = lib.strings.toUpper agentName;
           hookLib = getPythonHookLib { inherit agentName; };
           agentConfigHomeRel = if agentConfigHome != null then agentConfigHome else ".${agentName}";
@@ -1790,18 +1847,23 @@ args@{
         in
         {
           inherit getPythonHookLib;
-          preToolScript = mkPythonHook hookLib "nx-${agentName}-guardrail" guardrailBodyValidated;
-          sessionStartScript = mkPythonHook hookLib "nx-${agentName}-context" contextBody;
+          preToolScript = mkPythonHook hookLib "nx-${agentName}-guardrail" (
+            notifyDef + guardrailBodyValidated
+          );
+          sessionStartScript = mkPythonHook hookLib "nx-${agentName}-context" (notifyDef + contextBody);
           precompactScript =
             if enablePostCompact then
-              mkPythonHook hookLib "nx-${agentName}-precompact" precompactBody
+              mkPythonHook hookLib "nx-${agentName}-precompact" (notifyDef + precompactBody)
             else
               null;
           notifyScript =
-            if notifyCmd != null then mkPythonHook hookLib "nx-${agentName}-notify" notifyBody else null;
+            if notifyCmd != null then
+              mkPythonHook hookLib "nx-${agentName}-notify" (notifyDef + notifyBody)
+            else
+              null;
           userPromptReminderScript =
             if hasUserPromptReminder then
-              mkPythonHook hookLib "nx-${agentName}-prompt-reminder" userPromptReminderBody
+              mkPythonHook hookLib "nx-${agentName}-prompt-reminder" (notifyDef + userPromptReminderBody)
             else
               null;
         };
@@ -1827,6 +1889,7 @@ args@{
             "Notification"
           ],
           styleText ? "",
+          hookSounds ? { },
         }:
         let
           agentsCfg = config.nx.common.dev.agents;
@@ -1861,6 +1924,7 @@ args@{
           soundHookEntries = soundResult.entries;
           soundScript = soundResult.soundScript;
           subagentHookEntries = subagentResult;
+          inherit hookSounds;
         };
     in
     {
