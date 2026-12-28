@@ -776,6 +776,7 @@ in
               else
                 "Make all file writes and edits with the Edit or Write tool. For printing or slicing lines, prefer head, tail, or cat: the guardrail auto-allows them, while sed and awk are not auto-allowed and only trigger a prompt."
             )
+            "When editing Jupyter notebook files (.ipynb), always use the NotebookEdit tool. Never use the Edit or Write tool directly on .ipynb files, and never manipulate their JSON format via any other tool or shell command."
             (
               if ripgrepEnabled then
                 "Under the agents plans directory (NX_AGENTS_PLANS_DIR), read plan files with the Read tool and create or change their contents only with the Write and Edit tools, never with sed or shell redirection. Read-only shell commands (ls, rg, grep, cat) are allowed there, for example to find still-open plans. mv and rm are allowed only when every path stays inside the plans directory, for example to archive a finished plan into the archive subdirectory or remove a stale one. Do not run other mutating shell commands against plan files."
