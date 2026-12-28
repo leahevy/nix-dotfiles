@@ -788,7 +788,7 @@ args@{
                     if _sound:
                         try:
                             import subprocess as _sp
-                            _sp.run(["${soundScript}", _sound], timeout=5, capture_output=True)
+                            _sp.Popen(["${soundScript}", _sound], stdout=_sp.DEVNULL, stderr=_sp.DEVNULL, start_new_session=True)
                         except Exception:
                             pass
 
