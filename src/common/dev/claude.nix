@@ -113,27 +113,9 @@ let
     ".local/share/nx/inputs"
     ".local/state/nx-claude"
   ];
-  sandboxRunUserDirs = [
-    "nx-claude"
-    "nvim-sockets"
-    "pipewire-0"
-    "pipewire-0.lock"
-    "pipewire-0-manager"
-    "pipewire-0-manager.lock"
-    "pulse"
-    "wayland-0"
-    "wayland-1"
-  ];
   sandboxAbsPaths = [
     "/nix/store"
     "/etc/nx"
-  ];
-  sandboxRunDirWhitelist = [
-    "booted-system"
-    "credentials"
-    "current-system"
-    "firejail"
-    "user"
   ];
   firejailProfileText = self.common.dev.agents-harness.exports.buildFirejailProfile [
     "whitelist \${HOME}/.claude"
@@ -1321,7 +1303,6 @@ in
           agentName = "claude";
           inherit config;
           fjProfileName = "claude-code.profile";
-          inherit sandboxRunUserDirs sandboxRunDirWhitelist;
           extraSetup = [ "export CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1" ];
           passthroughPairFlags = [ "--plugin-dir" ];
           inherit sounds suppressedNotifications;

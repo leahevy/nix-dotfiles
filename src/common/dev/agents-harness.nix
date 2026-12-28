@@ -440,12 +440,31 @@ args@{
           ];
         };
 
+      defaultSandboxRunUserDirs = [
+        "nvim-sockets"
+        "pipewire-0"
+        "pipewire-0.lock"
+        "pipewire-0-manager"
+        "pipewire-0-manager.lock"
+        "pulse"
+        "wayland-0"
+        "wayland-1"
+      ];
+
+      defaultSandboxRunDirWhitelist = [
+        "booted-system"
+        "credentials"
+        "current-system"
+        "firejail"
+        "user"
+      ];
+
       buildLauncherScripts =
         {
           agentName,
           fjProfileName,
-          sandboxRunUserDirs,
-          sandboxRunDirWhitelist,
+          sandboxRunUserDirs ? defaultSandboxRunUserDirs,
+          sandboxRunDirWhitelist ? defaultSandboxRunDirWhitelist,
           agentStateDir ? ".local/state/nx-${agentName}",
           extraSetup ? [ ],
           passthroughPairFlags ? [ ],
@@ -460,7 +479,7 @@ args@{
               "/etc/firejail/${fjProfileName}";
           runWhitelists = lib.concatMapStrings (
             d: "              --whitelist=\"/run/user/\$_uid/${d}\" \\\n"
-          ) sandboxRunUserDirs;
+          ) ([ "nx-${agentName}" ] ++ sandboxRunUserDirs);
           extraSetupStr = lib.concatStringsSep "\n" extraSetup;
           passthroughPairCases = lib.concatMapStrings (flag: ''
             ${flag})
@@ -1786,8 +1805,8 @@ args@{
           agentName,
           config,
           fjProfileName,
-          sandboxRunUserDirs,
-          sandboxRunDirWhitelist,
+          sandboxRunUserDirs ? defaultSandboxRunUserDirs,
+          sandboxRunDirWhitelist ? defaultSandboxRunDirWhitelist,
           agentStateDir ? ".local/state/nx-${agentName}",
           extraSetup ? [ ],
           passthroughPairFlags ? [ ],

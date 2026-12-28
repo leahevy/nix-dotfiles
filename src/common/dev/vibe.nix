@@ -347,28 +347,9 @@ in
           )}
         '';
 
-        sandboxRunUserDirs = [
-          "nvim-sockets"
-          "pipewire-0"
-          "pipewire-0.lock"
-          "pipewire-0-manager"
-          "pipewire-0-manager.lock"
-          "pulse"
-          "wayland-0"
-          "wayland-1"
-        ];
-        sandboxRunDirWhitelist = [
-          "booted-system"
-          "credentials"
-          "current-system"
-          "firejail"
-          "user"
-        ];
-
         launcherScripts = self.common.dev.agents-harness.exports.buildLauncherScripts {
           agentName = "vibe";
           fjProfileName = "vibe.profile";
-          inherit sandboxRunUserDirs sandboxRunDirWhitelist;
         };
         inherit (launcherScripts) wrapperOptionParsingScript commonSetupScript mkSandboxExecBody;
         sandboxExecBody = mkSandboxExecBody false;
