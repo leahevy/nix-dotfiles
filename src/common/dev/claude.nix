@@ -126,6 +126,60 @@ let
     "read-only \${HOME}/.claude/skills"
     "read-only \${HOME}/.claude/keybindings.json"
   ];
+
+  fjProfileName = "claude-code.profile";
+  extraSetup = [ "export CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1" ];
+  passthroughPairFlags = [ "--plugin-dir" ];
+
+  readTools = [ "Read" ];
+  writeEditTools = [
+    "Write"
+    "Edit"
+    "NotebookEdit"
+  ];
+  bashTools = [ "Bash" ];
+  webFetchTools = [ "WebFetch" ];
+  webSearchTools = [ "WebSearch" ];
+  bashCmdField = "command";
+  webFetchUrlField = "url";
+  webSearchQueryField = "query";
+  agentSessionToolResultsParts = [
+    "projects"
+    null
+    null
+    "tool-results"
+  ];
+  heredocWritingBlockedMessage = "heredoc file writing is blocked; use the Write or Edit tool for file writes";
+  additionalInstructionFiles = [ "CLAUDE.md" ];
+  autoAllowTools = [
+    "Skill"
+    "Agent"
+    "ToolSearch"
+    "TaskCreate"
+    "TaskUpdate"
+    "TaskGet"
+    "TaskList"
+    "TaskStop"
+    "ListAgents"
+    "SendMessage"
+    "AskUserQuestion"
+    "EnterPlanMode"
+    "ExitPlanMode"
+    "ReportFindings"
+    "ScheduleWakeup"
+    "ReadNotifications"
+    "SendUserFile"
+  ];
+  enablePostCompact = true;
+  writeTranscriptPath = false;
+  agentConfigPath = "${self.user.home}/.claude/CLAUDE.md";
+  notifyCmd = self.notifyUser {
+    inherit pkgs;
+    title = "Claude Code";
+    body = "$NX_CLAUDE_MSG";
+    icon = "computer";
+    urgency = "normal";
+  };
 in
 {
   name = "claude";
@@ -907,52 +961,28 @@ in
             };
           };
 
-        harness = self.common.dev.agents-harness.exports.buildHarnessScript {
+        harness = self.common.dev.agents-harness.exports.buildAgentHarness {
           agentName = "claude";
-          disallowedPaths = config.nx.common.dev.agents.guardrailDisallowedPaths;
-          disallowedDirs = config.nx.common.dev.agents.guardrailDisallowedDirectories;
-          disallowedCommands = config.nx.common.dev.agents.guardrailDisallowedCommands;
-          allowedEnvVars = config.nx.common.dev.agents.guardrailAllowedEnvVars;
+          inherit config;
+          inherit fjProfileName extraSetup passthroughPairFlags;
+          sounds = config.nx.common.dev.agents.sounds;
+          inherit suppressedNotifications;
+          inherit styleText;
           allowedWebPatterns = config.nx.common.dev.claude.allowedWebFetchDomains;
-          readTools = [ "Read" ];
-          writeEditTools = [
-            "Write"
-            "Edit"
-            "NotebookEdit"
-          ];
-          bashTools = [ "Bash" ];
-          webFetchTools = [ "WebFetch" ];
-          webSearchTools = [ "WebSearch" ];
-          bashCmdField = "command";
-          webFetchUrlField = "url";
-          webSearchQueryField = "query";
-          agentSessionToolResultsParts = [
-            "projects"
-            null
-            null
-            "tool-results"
-          ];
-          heredocWritingBlockedMessage = "heredoc file writing is blocked; use the Write or Edit tool for file writes";
-          additionalInstructionFiles = [ "CLAUDE.md" ];
-          autoAllowTools = [
-            "Skill"
-            "Agent"
-            "ToolSearch"
-            "TaskCreate"
-            "TaskUpdate"
-            "TaskGet"
-            "TaskList"
-            "TaskStop"
-            "ListAgents"
-            "SendMessage"
-            "AskUserQuestion"
-            "EnterPlanMode"
-            "ExitPlanMode"
-            "ReportFindings"
-            "ScheduleWakeup"
-            "ReadNotifications"
-            "SendUserFile"
-          ];
+          inherit
+            readTools
+            writeEditTools
+            bashTools
+            webFetchTools
+            webSearchTools
+            bashCmdField
+            webFetchUrlField
+            webSearchQueryField
+            agentSessionToolResultsParts
+            heredocWritingBlockedMessage
+            additionalInstructionFiles
+            autoAllowTools
+            ;
           extraPreToolDenyBlocks = [
             agentDenyBlock
             generalPurposeDenyBlock
@@ -964,23 +994,16 @@ in
             claudeApiSkillDenyBlock
           ];
           agentGuidance = agentGuidance;
-          sandboxHomePaths = sandboxHomePaths;
-          sandboxAbsPaths = sandboxAbsPaths;
-          styleText = styleText;
+          inherit sandboxHomePaths sandboxAbsPaths;
           styleReminderInterval = styleReminderInterval;
           configReminderInterval = claudeMdReminderInterval;
           recentMessagesOnCompact = recentMessagesOnCompact;
-          enablePostCompact = true;
-          writeTranscriptPath = false;
-          agentConfigPath = "${config.home.homeDirectory}/.claude/CLAUDE.md";
-          notifyCmd = self.notifyUser {
-            inherit pkgs;
-            title = "Claude Code";
-            body = "$NX_CLAUDE_MSG";
-            icon = "computer";
-            urgency = "normal";
-          };
-          suppressedNotifications = suppressedNotifications;
+          inherit
+            enablePostCompact
+            writeTranscriptPath
+            agentConfigPath
+            notifyCmd
+            ;
         };
 
         claudeGuardrailWrapper =
@@ -1301,9 +1324,7 @@ in
         agentHarness = self.common.dev.agents-harness.exports.buildAgentHarness {
           agentName = "claude";
           inherit config;
-          fjProfileName = "claude-code.profile";
-          extraSetup = [ "export CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1" ];
-          passthroughPairFlags = [ "--plugin-dir" ];
+          inherit fjProfileName extraSetup passthroughPairFlags;
           inherit sounds suppressedNotifications;
           inherit styleText;
         };

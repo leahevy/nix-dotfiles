@@ -1935,6 +1935,32 @@ args@{
           ],
           styleText ? "",
           hookSounds ? { },
+          bakedWebDomains ? defaultBakedWebDomains,
+          allowedWebPatterns ? [ ],
+          extraPreToolDenyBlocks ? [ ],
+          autoAllowTools ? [ ],
+          heredocWritingBlockedMessage ? "",
+          additionalInstructionFiles ? [ ],
+          agentGuidance ? "",
+          sandboxHomePaths ? [ ],
+          sandboxAbsPaths ? [ ],
+          styleReminderInterval ? null,
+          configReminderInterval ? null,
+          recentMessagesOnCompact ? null,
+          enablePostCompact ? false,
+          writeTranscriptPath ? false,
+          agentConfigPath ? null,
+          notifyCmd ? null,
+          readTools ? [ ],
+          writeEditTools ? [ ],
+          bashTools ? [ ],
+          webFetchTools ? [ ],
+          webSearchTools ? [ ],
+          bashCmdField ? "",
+          webFetchUrlField ? "",
+          webSearchQueryField ? "",
+          agentConfigHome ? null,
+          agentSessionToolResultsParts ? null,
         }:
         let
           agentsCfg = config.nx.common.dev.agents;
@@ -1963,6 +1989,45 @@ args@{
             delegateEnabled = agentsCfg.delegateToSubagents;
             allowNested = agentsCfg.allowNestedSubagents;
           };
+          harnessScripts = buildHarnessScript {
+            inherit
+              agentName
+              styleText
+              suppressedNotifications
+              hookSounds
+              bakedWebDomains
+              allowedWebPatterns
+              extraPreToolDenyBlocks
+              autoAllowTools
+              heredocWritingBlockedMessage
+              additionalInstructionFiles
+              agentGuidance
+              sandboxHomePaths
+              sandboxAbsPaths
+              styleReminderInterval
+              configReminderInterval
+              recentMessagesOnCompact
+              enablePostCompact
+              writeTranscriptPath
+              agentConfigPath
+              notifyCmd
+              readTools
+              writeEditTools
+              bashTools
+              webFetchTools
+              webSearchTools
+              bashCmdField
+              webFetchUrlField
+              webSearchQueryField
+              agentConfigHome
+              agentSessionToolResultsParts
+              ;
+            disallowedPaths = agentsCfg.guardrailDisallowedPaths;
+            disallowedDirs = agentsCfg.guardrailDisallowedDirectories;
+            disallowedCommands = agentsCfg.guardrailDisallowedCommands;
+            allowedEnvVars = agentsCfg.guardrailAllowedEnvVars;
+            soundScript = soundResult.soundScript;
+          };
         in
         {
           inherit (launcherResult) wrapperOptionParsingScript commonSetupScript mkSandboxExecBody;
@@ -1970,17 +2035,18 @@ args@{
           soundScript = soundResult.soundScript;
           subagentHookEntries = subagentResult;
           inherit hookSounds;
+          inherit (harnessScripts)
+            preToolScript
+            sessionStartScript
+            precompactScript
+            notifyScript
+            userPromptReminderScript
+            ;
         };
     in
     {
       inherit
-        getPythonHookLib
-        buildHarnessScript
-        mkPythonHook
-        buildLauncherScripts
         buildFirejailProfile
-        buildSoundHookEntries
-        buildSubagentStartHookEntries
         buildAgentHarness
         ;
     };
