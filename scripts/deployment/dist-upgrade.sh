@@ -38,6 +38,7 @@ OLD_VERSION=$(sed -n 's/.*current-release = "\([0-9][0-9]\.[0-9][0-9]\)".*/\1/p'
 
 echo -e "Updating version references in ${WHITE}nxcore/flake.nix${RESET}..."
 sed -i "s/[0-9][0-9]\.[0-9][0-9]/$NIXOS_VERSION/g" "$NXCORE_DIR/flake.nix"
+sed -i "s|nixpkgs-${NIXOS_VERSION}-darwin/|nixpkgs-${NIXOS_VERSION}/|g" "$NXCORE_DIR/flake.nix"
 
 echo -e "Updating version in ${WHITE}nxcore/scripts/utils/deployment.nix${RESET}..."
 sed -i "s/  version = \"[0-9][0-9]\.[0-9][0-9]\"/  version = \"$NIXOS_VERSION\"/" "$NXCORE_DIR/scripts/utils/deployment.nix"
