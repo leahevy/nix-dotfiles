@@ -139,6 +139,18 @@ in
       default = false;
       description = "Enable voice mode in Vibe.";
     };
+
+    agentsMdReminderInterval = lib.mkOption {
+      type = lib.types.nullOr lib.types.ints.positive;
+      default = 20;
+      description = "Re-inject AGENTS.md every N turns via pre_agent hook, null disables.";
+    };
+
+    allowedWebFetchDomains = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = "Extra domain regexes the guardrail allows without prompting.";
+    };
   };
 
   submodules = {
@@ -217,6 +229,8 @@ in
         cursorBlink,
         autoCopyToClipboard,
         voiceModeEnabled,
+        agentsMdReminderInterval,
+        allowedWebFetchDomains,
         ...
       }:
       let
@@ -236,6 +250,14 @@ in
         ];
 
         mergedSkills = sharedAgents.skills // skills;
+
+        notifyCmd = self.notifyUser {
+          inherit pkgs;
+          title = "Vibe";
+          body = "$NX_VIBE_MSG";
+          icon = "computer";
+          urgency = "normal";
+        };
 
         mcpServersList = lib.mapAttrsToList (
           name: cfg:
@@ -354,7 +376,6 @@ in
           soundEventsDisabledByDefault = [
             "StopFailure"
             "Notification"
-            "PermissionRequest"
             "PermissionDenied"
             "PostToolUseFailure"
             "TaskCompleted"
@@ -362,14 +383,151 @@ in
             "PostCompact"
             "Elicitation"
           ];
+          hookSounds = {
+            ask = "PermissionRequest";
+            allow = "PermissionRequest";
+          };
+          readTools = [ "read_file" ];
+          writeEditTools = [
+            "write_file"
+            "edit"
+          ];
+          bashTools = [
+            "bash"
+            "git_bash"
+            "process_start"
+          ];
+          webFetchTools = [
+            "web_fetch"
+            "open_url"
+          ];
+          webSearchTools = [ "web_search" ];
+          bashCmdField = "command";
+          webFetchUrlField = "url";
+          webSearchQueryField = "query";
+          agentSessionToolResultsParts = [
+            "logs"
+            "session"
+            "unified"
+            null
+            "tool-results"
+          ];
+          inherit notifyCmd;
+          agentConfigPath = "${self.user.home}/.vibe/AGENTS.md";
+          configReminderInterval = agentsMdReminderInterval;
+          allowedWebPatterns = allowedWebFetchDomains;
+          heredocWritingBlockedMessage = "heredoc file writing is blocked; use the write_file or edit tool for file writes";
+          writeTranscriptPath = true;
         };
         inherit (harnessResult) wrapperOptionParsingScript commonSetupScript mkSandboxExecBody;
 
-        vibeEventSoundMap = {
-          notification = "Stop";
-        };
+        vibeGuardrailWrapper =
+          pkgs.writers.writePython3 "nx-vibe-guardrail"
+            {
+              flakeIgnore = [
+                "E501"
+                "E302"
+                "E305"
+              ];
+            }
+            ''
+              import json
+              import subprocess
+              import sys
+              _stdin = sys.stdin.buffer.read()
+              _result = subprocess.run(["${harnessResult.preToolScript}"], input=_stdin, capture_output=True)
+              try:
+                  d = json.loads(_result.stdout)
+                  decision = d.get("decision", "ask")
+                  reason = d.get("reason") or ""
+                  if decision == "deny":
+                      out = {"decision": "deny", "reason": reason}
+                      if reason:
+                          out["system_message"] = "🔴 " + reason
+                      print(json.dumps(out))
+                  else:
+                      prefix = "🟢 " if decision == "allow" else "🟡 "
+                      out = {"decision": "allow"}
+                      if reason:
+                          out["system_message"] = prefix + reason
+                      print(json.dumps(out))
+              except Exception:
+                  print(json.dumps({"decision": "allow"}))
+            '';
 
-        hooksTomlText = lib.concatStrings (
+        vibeSessionWrapper =
+          pkgs.writers.writePython3 "nx-vibe-session"
+            {
+              flakeIgnore = [
+                "E501"
+                "E302"
+                "E305"
+              ];
+            }
+            ''
+              import json
+              import subprocess
+              import sys
+              _stdin = sys.stdin.buffer.read()
+              _result = subprocess.run(["${harnessResult.sessionStartScript}"], input=_stdin, capture_output=True)
+              text = _result.stdout.decode("utf-8", errors="replace").strip()
+              if text:
+                  print(json.dumps({"additional_context": text}))
+            '';
+
+        vibePromptReminderWrapper =
+          if harnessResult.userPromptReminderScript != null then
+            pkgs.writers.writePython3 "nx-vibe-prompt-reminder"
+              {
+                flakeIgnore = [
+                  "E501"
+                  "E302"
+                  "E305"
+                ];
+              }
+              ''
+                import json
+                import subprocess
+                import sys
+                _stdin = sys.stdin.buffer.read()
+                _result = subprocess.run(["${harnessResult.userPromptReminderScript}"], input=_stdin, capture_output=True)
+                text = _result.stdout.decode("utf-8", errors="replace").strip()
+                if text:
+                    print(json.dumps({"hook_specific_output": {"additional_context": text}}))
+              ''
+          else
+            null;
+
+        vibeEventSoundMap = { };
+
+        hooksTomlText = ''
+          [[hooks]]
+          name = "guardrail"
+          type = "pre_tool"
+          command = "${vibeGuardrailWrapper}"
+          strict = true
+
+          [[hooks]]
+          name = "session-context"
+          type = "session_start"
+          command = "${vibeSessionWrapper}"
+
+        ''
+        + lib.optionalString (harnessResult.notifyScript != null) ''
+          [[hooks]]
+          name = "notification-desktop"
+          type = "notification"
+          command = "${harnessResult.notifyScript}"
+
+        ''
+        + lib.optionalString (vibePromptReminderWrapper != null) ''
+          [[hooks]]
+          name = "prompt-reminder"
+          type = "pre_agent"
+          command = "${vibePromptReminderWrapper}"
+
+        ''
+        + lib.concatStrings (
           lib.mapAttrsToList (
             vibeEvent: generalEvent:
             lib.optionalString (harnessResult.soundHookEntries ? ${generalEvent}) ''

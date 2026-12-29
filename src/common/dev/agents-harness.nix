@@ -1622,7 +1622,7 @@ args@{
             event = data.get("hook_event_name") or "SessionStart"
             cwd = data.get("cwd") or os.getcwd()
 
-            if event == "SessionStart":
+            if event in ("SessionStart", "session_start"):
                 try:
                     _cutoff = datetime.now().timestamp() - 7 * 86400
                     _sd = state_dir()
