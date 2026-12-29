@@ -373,6 +373,10 @@ in
         harnessResult = self.common.dev.agents-harness.exports.buildAgentHarness {
           agentName = "vibe";
           inherit config;
+          suppressedNotifications = [
+            "needs your approval to run"
+            "^Vibe finished its turn$"
+          ];
           fjProfileName = "vibe.profile";
           sounds = sharedAgents.sounds;
           soundEventsDisabledByDefault = [
