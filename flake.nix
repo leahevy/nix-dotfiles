@@ -52,7 +52,7 @@
     # -----------------------------------------------------------------------------
 
     nix-flatpak = {
-      url = "github:leahevy/nix-flatpak/7c7c1739cf476c2f85642f441f967cd91f479d2c";
+      url = "github:leahevy/nix-flatpak/7c7c1739cf476c2f85642f441f967cd91f479d2c"; # v0.8.0
     };
 
     sops-nix = {
@@ -61,7 +61,7 @@
     };
 
     disko = {
-      url = "github:leahevy/disko/2e99380b326b8007a24c3ab27551a9de8c652e1c";
+      url = "github:leahevy/disko/2e99380b326b8007a24c3ab27551a9de8c652e1c"; # HEAD (post-v1.13.0)
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -72,13 +72,13 @@
     };
 
     lanzaboote = {
-      url = "github:leahevy/lanzaboote/c1c5edd31802d181c8aa2c71588995d93425d650";
+      url = "github:leahevy/lanzaboote/c1c5edd31802d181c8aa2c71588995d93425d650"; # v1.2.0
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.pre-commit.inputs.flake-compat.follows = "flake-compat";
     };
 
     nixos-anywhere = {
-      url = "github:leahevy/nixos-anywhere/58bdb570377fd6e8b6c59132daa649617d19833e";
+      url = "github:leahevy/nixos-anywhere/58bdb570377fd6e8b6c59132daa649617d19833e"; # v1.14.0
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.nixos-stable.follows = "nixpkgs";
       inputs.disko.follows = "disko";
