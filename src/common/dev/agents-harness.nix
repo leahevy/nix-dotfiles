@@ -72,6 +72,7 @@ args@{
         "learn.chatgpt.com"
         "platform.openai.com"
         "docs.mistral.ai"
+        "api-docs.deepseek.com"
       ];
 
       getPythonHookLib =
