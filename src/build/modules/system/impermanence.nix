@@ -380,10 +380,6 @@ in
 
         rollbackScript = mkImpermanenceRollbackScript { inherit withLuksOrLvm candidateDevices; };
 
-        extraUtilsBlkid = lib.optionalString (
-          !withLuksOrLvm
-        ) "copy_bin_and_libs ${pkgs.util-linux}/bin/blkid";
-
         luksDeviceNames = builtins.attrNames (config.boot.initrd.luks.devices or { });
 
         systemdAfterCryptsetup = lib.optionals usesLuks (
@@ -561,18 +557,7 @@ in
           neededForBoot = true;
         };
 
-        boot.initrd.systemd.enable = lib.mkDefault true;
-
-        boot.initrd.postDeviceCommands = lib.mkIf (!config.boot.initrd.systemd.enable) (
-          lib.mkAfter rollbackScript
-        );
-        boot.initrd.extraUtilsCommands = lib.mkIf (!config.boot.initrd.systemd.enable) ''
-          copy_bin_and_libs ${pkgs.gnugrep}/bin/grep
-          copy_bin_and_libs ${pkgs.gnused}/bin/sed
-          ${extraUtilsBlkid}
-        '';
-
-        boot.initrd.systemd.services.impermanence-rollback = lib.mkIf config.boot.initrd.systemd.enable {
+        boot.initrd.systemd.services.impermanence-rollback = lib.mkIf true {
           description = "NixOS Impermanence Rollback";
           wantedBy = [ "initrd.target" ];
           after = impermanenceAfterUnits;
@@ -592,7 +577,7 @@ in
           script = rollbackScript;
         };
 
-        boot.initrd.systemd.initrdBin = lib.mkIf config.boot.initrd.systemd.enable (
+        boot.initrd.systemd.initrdBin = lib.mkIf true (
           with pkgs;
           [
             btrfs-progs

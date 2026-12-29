@@ -37,11 +37,6 @@ with lib;
     kernel = mkOption {
       type = types.submodule {
         options = {
-          systemdInitrd = mkOption {
-            type = types.bool;
-            default = true;
-            description = "Whether to use Systemd for the initial RAM disk";
-          };
           variant = mkOption {
             type = types.enum [
               "lts"
@@ -108,21 +103,13 @@ with lib;
                     defaults:
                     types.submodule {
                       options = {
-                        classicBootModules = mkOption {
+                        bootModules = mkOption {
                           type = types.listOf types.str;
-                          default = defaults.classicBootModules or [ ];
+                          default = defaults.bootModules or [ ];
                         };
-                        classicInitrdModules = mkOption {
+                        initrdModules = mkOption {
                           type = types.listOf types.str;
-                          default = defaults.classicInitrdModules or [ ];
-                        };
-                        systemdBootModules = mkOption {
-                          type = types.listOf types.str;
-                          default = defaults.systemdBootModules or [ ];
-                        };
-                        systemdInitrdModules = mkOption {
-                          type = types.listOf types.str;
-                          default = defaults.systemdInitrdModules or [ ];
+                          default = defaults.initrdModules or [ ];
                         };
                         nixModules = mkOption {
                           type = types.listOf types.str;
@@ -131,12 +118,10 @@ with lib;
                       };
                     };
                   both = modules: {
-                    classicBootModules = modules;
-                    systemdBootModules = modules;
+                    bootModules = modules;
                   };
                   bothInitrd = modules: {
-                    classicInitrdModules = modules;
-                    systemdInitrdModules = modules;
+                    initrdModules = modules;
                   };
                 in
                 {

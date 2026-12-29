@@ -43,8 +43,6 @@ args@{
         };
       in
       {
-        boot.initrd.systemd.enable = lib.mkForce true;
-
         environment.systemPackages =
           (with pkgs; [
             uwsm
