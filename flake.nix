@@ -61,7 +61,7 @@
     };
 
     disko = {
-      url = "github:leahevy/disko/v1.13.0";
+      url = "github:leahevy/disko/2e99380b326b8007a24c3ab27551a9de8c652e1c";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
