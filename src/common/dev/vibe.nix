@@ -456,8 +456,9 @@ in
                       if reason:
                           out["system_message"] = prefix + reason
                       print(json.dumps(out))
-              except Exception:
-                  print(json.dumps({"decision": "allow"}))
+              except Exception as e:
+                  msg = "guardrail error: " + str(e)
+                  print(json.dumps({"decision": "deny", "reason": msg, "system_message": "🔴 " + msg}))
             '';
 
         vibeSessionWrapper =
