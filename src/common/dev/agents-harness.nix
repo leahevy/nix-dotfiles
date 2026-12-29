@@ -287,9 +287,9 @@ args@{
         let
           fjPrivateEtc =
             if self.user.isStandalone then
-              "ssl,nx,machine-id,nix,resolv.conf,nsswitch.conf,hosts,passwd,group,hostname,localtime,locale.conf,login.defs,protocols,alsa,pipewire,fonts"
+              "ssl,nx,machine-id,nix,resolv.conf,nsswitch.conf,hosts,passwd,group,hostname,localtime,locale.conf,login.defs,protocols,alsa,pipewire,fonts,profiles"
             else
-              "ssl,nx,machine-id,nix";
+              "ssl,nx,machine-id,nix,profiles";
         in
         lib.concatStringsSep "\n" (
           extraLines
