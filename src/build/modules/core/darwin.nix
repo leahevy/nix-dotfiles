@@ -17,6 +17,7 @@ args@{
     darwin.home = config: {
       targets.darwin.copyApps.enable = false;
       targets.darwin.linkApps.enable = true;
+      stylix.cursor = lib.mkForce null;
     };
   };
 }
