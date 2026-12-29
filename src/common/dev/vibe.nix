@@ -77,13 +77,12 @@ in
         "mistral-5-0-nano"
         "mistral-medium-3.5"
         "mistral-large-4-0"
-        "devstral-small"
         "zai-glm-5-3"
         "zai-glm-5-3-flash"
         "deepseek-v4-1-flash-1017"
         "local"
       ];
-      default = "mistral-5-0-flash";
+      default = "mistral-large-4-0";
       description = "Default model used by Vibe.";
     };
 
