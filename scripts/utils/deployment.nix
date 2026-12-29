@@ -12,7 +12,7 @@
 }:
 {
   name = "nx";
-  version = "26.05";
+  version = "26.11";
 
   groups = [
     {

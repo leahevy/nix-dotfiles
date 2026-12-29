@@ -45,7 +45,7 @@
       modules = { };
     };
 
-    stateVersion = "26.05";
+    stateVersion = "26.11";
 
     sopsPublicKey = "age12345...";
 

@@ -115,15 +115,15 @@
     # -----------------------------------------------------------------------------
 
     nixpkgs = {
-      url = "https://channels.nixos.org/nixos-26.05/nixexprs.tar.zst";
+      url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
     };
 
     nixpkgs-nix = {
-      url = "https://channels.nixos.org/nixos-26.05/nixexprs.tar.zst";
+      url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
     };
 
     nixpkgs-darwin = {
-      url = "https://channels.nixos.org/nixpkgs-26.05-darwin/nixexprs.tar.zst";
+      url = "https://channels.nixos.org/nixpkgs-26.11/nixexprs.tar.zst";
     };
 
     nixpkgs-unstable = {
@@ -135,26 +135,26 @@
     # -----------------------------------------------------------------------------
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     stylix = {
-      url = "github:nix-community/stylix/release-26.05";
+      url = "github:nix-community/stylix/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
       inputs.systems.follows = "nix-systems";
     };
 
     nixvim = {
-      url = "github:nix-community/nixvim/nixos-26.05";
+      url = "github:nix-community/nixvim/nixos-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
       inputs.systems.follows = "nix-systems";
     };
 
     nix-darwin = {
-      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
