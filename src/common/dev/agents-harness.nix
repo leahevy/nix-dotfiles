@@ -868,6 +868,12 @@ args@{
             BASH_CMD_FIELD = ${builtins.toJSON bashCmdField}
             WEBFETCH_URL_FIELD = ${builtins.toJSON webFetchUrlField}
             WEBSEARCH_QUERY_FIELD = ${builtins.toJSON webSearchQueryField}
+
+
+            def tool_in(name, s):
+                return name in s or name.rsplit(".", 1)[-1] in s
+
+
             NX_INPUT_ROOTS = [
                 "/etc/nx/inputs",
                 os.path.join(HOME, ".local", "share", "nx", "inputs"),
@@ -1380,15 +1386,15 @@ args@{
             NX_AGENTS_PLANS_DIR = os.environ.get("NX_AGENTS_PLANS_DIR") or os.path.join(HOME, ".local", "share", "nx", "agents", "plans", cwd.replace("/", "-").replace(".", "-"))
             path = tool_path(data)
             tool_name = data.get("tool_name") or ""
-            cmd = (tool_input(data).get(BASH_CMD_FIELD) or "") if tool_name in BASH_TOOLS else ""
-            url = (tool_input(data).get(WEBFETCH_URL_FIELD) or "") if tool_name in WEBFETCH_TOOLS else ""
+            cmd = (tool_input(data).get(BASH_CMD_FIELD) or "") if tool_in(tool_name, BASH_TOOLS) else ""
+            url = (tool_input(data).get(WEBFETCH_URL_FIELD) or "") if tool_in(tool_name, WEBFETCH_TOOLS) else ""
 
             BAKED_WEB_DOMAINS = set(${builtins.toJSON bakedWebDomains})
             ALLOWED_WEB_PATTERNS = ${builtins.toJSON allowedWebPatterns}
 
             ${lib.concatStringsSep "\n" extraPreToolDenyBlocks}
             ${lib.optionalString (webSearchTools != [ ]) ''
-              if tool_name in WEBSEARCH_TOOLS:
+              if tool_in(tool_name, WEBSEARCH_TOOLS):
                   query = tool_input(data).get(WEBSEARCH_QUERY_FIELD) or ""
                   if re.search(r"/\.config/nx/nxconfig|\.\./nxconfig", query):
                       ask("WebSearch query references nxconfig: " + query)
@@ -1397,7 +1403,7 @@ args@{
                   allow("WebSearch")
             ''}
 
-            if tool_name in WEBFETCH_TOOLS and url:
+            if tool_in(tool_name, WEBFETCH_TOOLS) and url:
                 try:
                     from urllib.parse import urlparse
                     domain = urlparse(url).netloc.lower()
@@ -1413,7 +1419,7 @@ args@{
             AGENT_INSTRUCTION_FILES = frozenset(["AGENTS.md"] + ${builtins.toJSON additionalInstructionFiles})
             if path:
                 target = resolve(cwd, path)
-                if (tool_name in (READ_TOOLS | WRITE_TOOLS)
+                if (tool_in(tool_name, READ_TOOLS | WRITE_TOOLS)
                         and os.path.basename(target) in AGENT_INSTRUCTION_FILES
                         and cwd_root
                         and os.path.realpath(target) == os.path.join(cwd_root, os.path.basename(target))):
@@ -1424,24 +1430,24 @@ args@{
                         allow("nxconfig markdown or flake file: " + target)
                     else:
                         deny("access to nxconfig is off-limits: " + target)
-                if tool_name in READ_TOOLS and any(under(target, r) for r in NX_INPUT_ROOTS):
+                if tool_in(tool_name, READ_TOOLS) and any(under(target, r) for r in NX_INPUT_ROOTS):
                     allow("read from nx inputs")
                 if under(os.path.realpath(target), AGENT_TMP):
                     allow("access to ${agentName} temp directory")
                 if any(under(target, d) for d in EXTRA_DIR_DENY):
-                    if tool_name in READ_TOOLS and under(target, "/nix/store"):
+                    if tool_in(tool_name, READ_TOOLS) and under(target, "/nix/store"):
                         ask("reading from nix store: " + target)
                     deny("access to disallowed directory: " + target)
                 if any(under(target, secret) for secret in SECRET_DIRS):
                     deny("access to secret material is blocked: " + target)
                 if SECRET_FILE.search(target):
                     deny("access to secret material is blocked: " + target)
-                if tool_name in (READ_TOOLS | WRITE_TOOLS) and under(target, NX_AGENTS_PLANS_DIR):
+                if tool_in(tool_name, READ_TOOLS | WRITE_TOOLS) and under(target, NX_AGENTS_PLANS_DIR):
                     allow("access to the agents plans dir")
                 for pattern in EXTRA_PATH_DENY:
                     if re.search(pattern, target):
                         deny("path denied by guardrailDisallowedPaths: " + target)
-                if ISOLATION == "sandbox" and tool_name in (READ_TOOLS | WRITE_TOOLS):
+                if ISOLATION == "sandbox" and tool_in(tool_name, READ_TOOLS | WRITE_TOOLS):
                     _home = os.path.expanduser("~")
                     _nxcore = os.path.join(_home, ".config", "nx", "nxcore")
                     _sandbox_roots = (
@@ -1459,7 +1465,7 @@ args@{
                             "For full host access, the user can restart this session with ${agentName}-unsafe."
                         )
                 ${lib.optionalString (readTools != [ ]) ''
-                  if tool_name in READ_TOOLS:
+                  if tool_in(tool_name, READ_TOOLS):
                           real_target = os.path.realpath(target)
                           if cwd_root and under(real_target, os.path.realpath(cwd_root)):
                               allow("read within project")
@@ -1482,7 +1488,7 @@ args@{
                           except Exception:
                               pass
                 ''}
-                if tool_name not in READ_TOOLS:
+                if not tool_in(tool_name, READ_TOOLS):
                     ask("unhandled path operation; review before allowing: " + target)
 
             if cmd:
