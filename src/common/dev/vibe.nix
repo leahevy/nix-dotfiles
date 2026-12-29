@@ -200,6 +200,7 @@ in
           "The 'tmp' subdirectory of the plans directory is a session-spanning scratch area for this project. Use it when you need to create intermediate files that must survive across sessions."
           "Under the agents plans directory (NX_AGENTS_PLANS_DIR), read plan files with the read_file tool and create or change their contents only with the write_file and edit tools, never with sed or shell redirection. Read-only shell commands (ls, rg, grep, cat) are allowed there, for example to find still-open plans. mv and rm are allowed only when every path stays inside the plans directory, for example to archive a finished plan into the archive subdirectory or remove a stale one. Do not run other mutating shell commands against plan files."
           "For one-off scripts and ephemeral working files you will discard within the same session, use the session scratchpad at $VIBE_TMP (/tmp/vibe-<uid>) instead of $NX_AGENTS_PLANS_DIR/tmp. The scratchpad is NOT the plans directory. They are completely separate. Never use the scratchpad path as the plans directory or create archive/tmp subdirectories inside it."
+          "When performing web searches, do NOT append a year to the query unless the user's request explicitly involves a specific year. If the current year is genuinely needed to form the search (e.g. for release notes, changelogs, or time-sensitive lookups), first run `date +%Y` via bash_tool to get the real current year, then use that value in the query. Never use a year from training data."
         ];
       };
     };
