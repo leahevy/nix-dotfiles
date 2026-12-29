@@ -78,10 +78,9 @@
     };
 
     nixos-anywhere = {
-      url = "github:leahevy/nixos-anywhere/1.13.0";
+      url = "github:leahevy/nixos-anywhere/58bdb570377fd6e8b6c59132daa649617d19833e";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.nixos-stable.follows = "nixpkgs";
-      inputs.flake-parts.follows = "flake-parts";
       inputs.disko.follows = "disko";
       inputs.treefmt-nix.follows = "treefmt-nix";
       inputs.nixos-images.inputs.nixos-stable.follows = "nixpkgs";
