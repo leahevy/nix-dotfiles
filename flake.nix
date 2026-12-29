@@ -52,7 +52,7 @@
     # -----------------------------------------------------------------------------
 
     nix-flatpak = {
-      url = "github:leahevy/nix-flatpak/v0.7.0";
+      url = "github:leahevy/nix-flatpak/7c7c1739cf476c2f85642f441f967cd91f479d2c";
     };
 
     sops-nix = {
