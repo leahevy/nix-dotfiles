@@ -71,9 +71,9 @@ fi
 echo
 echo -e "Migrating packages from unstable to stable in ${WHITE}nxcore/src${RESET}..."
 
-find "$NXCORE_DIR/src" -name "*.nix" -type f ! -path "*/build/builders/*" -exec sed -i 's/with pkgs\.unstable/with pkgs/g' {} \;
-find "$NXCORE_DIR/src" -name "*.nix" -type f ! -path "*/build/builders/*" -exec sed -i 's/pkgs\.unstable\./pkgs\./g' {} \;
-find "$NXCORE_DIR/src" -name "*.nix" -type f ! -path "*/build/builders/*" -exec sed -i 's/\bunstable\.\([a-zA-Z_][a-zA-Z0-9_-]*\)/\1/g' {} \;
+find "$NXCORE_DIR/src" -name "*.nix" -type f ! -path "*/build/builders/*" ! -path "*/dev/devenv.nix" -exec sed -i 's/with pkgs\.unstable/with pkgs/g' {} \;
+find "$NXCORE_DIR/src" -name "*.nix" -type f ! -path "*/build/builders/*" ! -path "*/dev/devenv.nix" -exec sed -i 's/pkgs\.unstable\./pkgs\./g' {} \;
+find "$NXCORE_DIR/src" -name "*.nix" -type f ! -path "*/build/builders/*" ! -path "*/dev/devenv.nix" -exec sed -i 's/\bunstable\.\([a-zA-Z_][a-zA-Z0-9_-]*\)/\1/g' {} \;
 
 if [[ -d "$CONFIG_DIR/.git" ]]; then
 	echo -e "Migrating packages from unstable to stable in ${WHITE}nxconfig/modules${RESET}..."
