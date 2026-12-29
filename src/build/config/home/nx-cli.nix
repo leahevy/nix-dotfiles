@@ -13,7 +13,7 @@ rec {
       inherit lib extraCommands scope;
       architectures = import inputs.nix-systems;
       rootPath = defs.rootPath;
-      system = if pkgs.stdenv.isDarwin then "darwin" else "linux";
+      system = if pkgs.stdenv.hostPlatform.isDarwin then "darwin" else "linux";
       mode = deploymentMode;
     };
 

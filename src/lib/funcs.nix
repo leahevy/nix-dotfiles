@@ -2290,8 +2290,8 @@ rec {
 
       minimalSelf = {
         _nx_self = true;
-        isDarwin = args.pkgs.stdenv.isDarwin;
-        isLinux = args.pkgs.stdenv.isLinux;
+        isDarwin = args.pkgs.stdenv.hostPlatform.isDarwin;
+        isLinux = args.pkgs.stdenv.hostPlatform.isLinux;
         isX86_64 = args.pkgs.stdenv.hostPlatform.isx86_64;
         isAARCH64 = args.pkgs.stdenv.hostPlatform.isAarch64;
         isTestingVM = args.isTestingVM or false;
