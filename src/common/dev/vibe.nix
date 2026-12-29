@@ -294,6 +294,7 @@ in
             autocopy_to_clipboard = autoCopyToClipboard;
             include_commit_signature = false;
             enable_telemetry = false;
+            default_approval_policy = "ask";
             skill_paths = [ "${self.user.home}/.vibe/skills" ];
             mcp_servers = mcpServersList;
           }
