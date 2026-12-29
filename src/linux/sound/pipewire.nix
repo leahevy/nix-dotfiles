@@ -210,6 +210,24 @@ in
           user = true;
         }
         {
+          tag = "pipewire";
+          string = "spa\\.alsa:.*snd_pcm_status error.*No such device";
+          user = true;
+          unitless = true;
+        }
+        {
+          tag = "pipewire";
+          string = "spa\\.alsa:.*snd_pcm_start.*No such device";
+          user = true;
+          unitless = true;
+        }
+        {
+          tag = "pipewire";
+          string = "spa\\.alsa: sw_?params: No such device";
+          user = true;
+          unitless = true;
+        }
+        {
           string = "spa\\.alsa:.*playback open failed.*Device or resource busy";
           user = true;
         }
