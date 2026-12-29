@@ -72,7 +72,7 @@
     };
 
     lanzaboote = {
-      url = "github:leahevy/lanzaboote/v1.0.0";
+      url = "github:leahevy/lanzaboote/c1c5edd31802d181c8aa2c71588995d93425d650";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.pre-commit.inputs.flake-compat.follows = "flake-compat";
     };
