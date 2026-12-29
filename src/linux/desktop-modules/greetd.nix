@@ -109,7 +109,7 @@ args@{
         services.dbus.packages =
           if isGnome then
             (with pkgs; [
-              gcr
+              gcr_4
               gnome-keyring
             ])
           else if isKDE then

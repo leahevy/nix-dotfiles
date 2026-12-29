@@ -411,7 +411,7 @@ args@{
 
       environment.systemPackages = with pkgs; [
         gvfs
-        gcr
+        gcr_4
       ];
 
       security.polkit.enable = true;
