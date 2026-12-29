@@ -81,7 +81,7 @@ let
   ];
 
   suppressedNotifications = [
-    "Claude is waiting for your input"
+    "^Claude is waiting for your input$"
   ];
 
   hookHandlerType = lib.types.submodule {

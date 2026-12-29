@@ -1805,13 +1805,13 @@ args@{
           notifyBody = ''
             NOTIFY_CMD = ${builtins.toJSON notifyCmd}
 
-            SUPPRESSED_MESSAGES = set(${builtins.toJSON suppressedNotifications})
+            SUPPRESSED_PATTERNS = ${builtins.toJSON suppressedNotifications}
 
             data = load()
             message = data.get("message") or ""
             if not message:
                 sys.exit(0)
-            if message in SUPPRESSED_MESSAGES:
+            if any(re.search(p, message) for p in SUPPRESSED_PATTERNS):
                 debug_log("notify_suppressed", message)
                 sys.exit(0)
 
