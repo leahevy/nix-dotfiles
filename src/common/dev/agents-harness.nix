@@ -1063,9 +1063,11 @@ args@{
                     if not cwd_root:
                         return False
                     if under(resolved, AGENT_HOME):
-                        rel = resolved[len(AGENT_HOME):].lstrip(os.sep).split(os.sep)
-                        if len(rel) >= 4 and rel[0] == 'projects' and rel[3] == 'tool-results':
-                            return True
+                        _rel = resolved[len(AGENT_HOME):].lstrip(os.sep).split(os.sep)
+                        ${lib.optionalString (agentSessionToolResultsParts != null) ''
+                          if ${toolResultsCheck}:
+                                          return True
+                        ''}
                         ask("access to ~/.${agentName} requires review: " + resolved)
                     try:
                         parent = resolved if os.path.isdir(resolved) else os.path.dirname(resolved)
