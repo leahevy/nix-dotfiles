@@ -144,6 +144,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
       inputs.systems.follows = "nix-systems";
+      inputs.base16.inputs.nixpkgs.follows = "nixpkgs";
     };
 
     nixvim = {
