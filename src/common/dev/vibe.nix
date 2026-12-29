@@ -192,6 +192,7 @@ in
 
     enabled = config: {
       nx.common.dev.agents.enabledAgents = [ "vibe" ];
+      nx.common.dev.agents.preferredAgent = lib.mkForce "vibe";
 
       nx.common.dev.vibe.instructions = lib.mkOrder 200 {
         "90 - Vibe" = [
