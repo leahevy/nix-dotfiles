@@ -33,6 +33,10 @@
     "python3.13-python-jose-3.5.0"
   ];
 
+  temporarilyAllowedBrokenPackages = {
+    "gtk+".broken = "ignore";
+  };
+
   persist = "/persist";
 
   httpConnections = 15;
