@@ -1609,9 +1609,6 @@ args@{
             (lib.throwIf (
               webSearchTools != [ ] && webSearchQueryField == ""
             ) "buildHarnessScript: webSearchTools is non-empty but webSearchQueryField is not set!")
-            (lib.throwIf (
-              readTools != [ ] && agentSessionToolResultsParts == null
-            ) "buildHarnessScript: readTools is non-empty but agentSessionToolResultsParts is not set!")
           ] guardrailBody;
 
           hasStyle = styleText != "" && styleReminderInterval != null;
