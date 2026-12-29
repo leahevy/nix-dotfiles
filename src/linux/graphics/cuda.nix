@@ -18,5 +18,9 @@ args@{
     "cuda_nvcc"
     "cuda_cccl"
     "libcublas"
+    "libnvvm"
+    "cccl"
+    "cuda_crt"
+    "cuda_nvrtc"
   ];
 }
