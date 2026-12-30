@@ -481,6 +481,8 @@ args@{
         "^[0-9]+ pages cma reserved$"
         "^[0-9]+ pages hwpoisoned$"
         "^lowmem_reserve\\[\\]:"
+        "br_netfilter is slated for removal in 2027\\."
+        "br_netfilter no longer supported in user namespaces"
       ];
       baseUserStringsToIgnore = [ ];
       baseStringsToHighlight = [ ];
