@@ -86,6 +86,12 @@ args@{
           staticAccuracy = self.settings.staticAccuracy;
           appConfig = mergedAppConfig;
         };
+
+        environment.etc."geoclue/geoclue.conf".text = lib.mkAfter ''
+
+          [ip-source]
+          enable=false
+        '';
       };
   };
 }
