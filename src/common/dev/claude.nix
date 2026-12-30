@@ -10,6 +10,7 @@ args@{
 let
   modelVersionsByAlias = {
     opus = [
+      "5.6"
       "5.5"
       "5"
       "4.8"
@@ -17,6 +18,7 @@ let
       "4.6"
     ];
     sonnet = [
+      "5.6"
       "5.5"
       "5"
       "4.6"
@@ -25,6 +27,7 @@ let
       "5.5"
     ];
     fable = [
+      "5.2"
       "5.1"
       "5"
     ];
@@ -40,10 +43,10 @@ let
   modelIdFor = alias: version: "claude-${alias}-${lib.replaceStrings [ "." ] [ "-" ] version}";
 
   modelVersionPins = {
-    opus = "4.6";
-    sonnet = "4.6";
+    opus = "5.6";
+    sonnet = "5.6";
     haiku = "5.5";
-    fable = "5";
+    fable = "5.2";
   };
 
   hookEvents = [
