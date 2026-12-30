@@ -21,7 +21,7 @@ if [[ -e /etc/NIXOS ]]; then
 		echo -e "${RED}Error: --use-home-manager is only supported for standalone Home Manager sync!${RESET}" >&2
 		exit 1
 	fi
-	if nh os switch --show-activation-logs -H "$PROFILE" . -- "${EXTRA_ARGS[@]:-}"; then
+	if nh os switch -H "$PROFILE" . -- "${EXTRA_ARGS[@]:-}"; then
 		notify_success "Sync"
 	else
 		notify_error "Sync"
@@ -35,7 +35,7 @@ else
 			notify_error "Sync"
 			exit 1
 		fi
-	elif GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null nh home switch --show-activation-logs . -c "$PROFILE" -b "$HOME_MANAGER_BACKUP_EXT" -- "${EXTRA_ARGS[@]:-}"; then
+	elif GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null nh home switch . -c "$PROFILE" -b "$HOME_MANAGER_BACKUP_EXT" -- "${EXTRA_ARGS[@]:-}"; then
 		notify_success "Sync"
 	else
 		notify_error "Sync"
