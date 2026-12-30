@@ -16,6 +16,7 @@ args@{
 
   submodules = lib.optionalAttrs self.isLinux {
     linux.software.flatpak = true;
+    common.graphics.fyne = true;
   };
 
   module = {
@@ -24,8 +25,6 @@ args@{
         directories = [
           ".config/supersonic"
           ".cache/supersonic"
-          ".config/fyne"
-          ".cache/fyne"
         ];
       };
     };

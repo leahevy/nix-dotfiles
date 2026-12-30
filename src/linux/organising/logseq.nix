@@ -93,9 +93,7 @@ args@{
 
       home.persistence."${self.persist}" = {
         directories = [
-          ".config/Logseq"
           ".config/Logseq OG"
-          ".logseq"
           ".logseq-og"
         ];
       };
