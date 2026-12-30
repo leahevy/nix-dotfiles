@@ -24,6 +24,8 @@ args@{
         directories = [
           ".config/supersonic"
           ".cache/supersonic"
+          ".config/fyne"
+          ".cache/fyne"
         ];
       };
     };
