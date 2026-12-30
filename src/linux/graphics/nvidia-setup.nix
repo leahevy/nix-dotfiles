@@ -114,6 +114,7 @@ args@{
         package = lib.mkIf (
           self.host.hardware.gpuArchitecture == "pascal"
         ) config.boot.kernelPackages.nvidiaPackages.legacy_580;
+        modesetting.enable = true;
         powerManagement = lib.mkIf self.settings.withPowerManagement {
           enable = true;
           finegrained = false;
