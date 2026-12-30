@@ -96,6 +96,12 @@ args@{
           user = true;
           unitless = true;
         }
+        {
+          tag = "waybar";
+          string = "Error while loading desktop file [^:]+: Key file does not have key .* in group .*";
+          user = true;
+          unitless = true;
+        }
       ];
     };
 
