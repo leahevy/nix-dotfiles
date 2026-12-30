@@ -132,6 +132,13 @@ args@{
         "nvidia.NVreg_EnableGpuFirmware=0"
       ];
 
+      boot.initrd.kernelModules = lib.optionals (self.linux.isModuleEnabled "boot.plymouth") [
+        "nvidia"
+        "nvidia_modeset"
+        "nvidia_uvm"
+        "nvidia_drm"
+      ];
+
       services.udev.extraRules = lib.optionalString self.settings.disableDisplayAudio ''
         ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{class}=="0x040300", ATTR{remove}="1"
       '';
