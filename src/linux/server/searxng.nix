@@ -98,6 +98,12 @@ args@{
       default = false;
       description = "Enable the Brave Search API engine using the searxng-brave-api-key SOPS secret.";
     };
+
+    debug = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Enable SearXNG debug mode.";
+    };
   };
 
   module = {
@@ -121,6 +127,7 @@ args@{
         extraSecrets,
         blockedHostnames,
         enableCustomBraveSearch,
+        debug,
         title,
         ...
       }:
@@ -279,7 +286,9 @@ args@{
             // lib.optionalAttrs (domain != null && isExposed) {
               base_url = "https://${exposedSubdomain}.${domain}/";
             };
-            general = lib.optionalAttrs (title != null) { instance_name = title; };
+            general =
+              lib.optionalAttrs (title != null) { instance_name = title; }
+              // lib.optionalAttrs debug { debug = true; };
             search = {
               safe_search = 0;
               autocomplete = "brave";
