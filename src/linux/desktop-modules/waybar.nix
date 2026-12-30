@@ -61,6 +61,12 @@ args@{
           unitless = true;
         }
         {
+          tag = "waybar";
+          string = "Failed to get user state: GDBus\\.Error:org\\.freedesktop\\.DBus\\.Error\\.NoReply: Remote peer disconnected";
+          user = true;
+          unitless = true;
+        }
+        {
           service = "waybar.service";
           tag = "systemd";
           string = "Main process exited, code=dumped, status=5/TRAP";
