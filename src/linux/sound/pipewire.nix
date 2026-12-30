@@ -332,6 +332,12 @@ in
           unitless = true;
         }
         {
+          tag = "wireplumber";
+          string = "spa\\.alsa: 0x[0-9a-f]+: poll fd error/hangup \\(card removed\\?\\), removing poll sources";
+          user = true;
+          unitless = true;
+        }
+        {
           tag = "pipewire-pulse";
           string = "mod\\.protocol-pulse: setsockopt\\(SO_PRIORITY\\) failed: Bad file descriptor";
           user = true;
