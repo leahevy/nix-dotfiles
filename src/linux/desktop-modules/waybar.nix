@@ -335,7 +335,7 @@ args@{
 
               disk = {
                 format = "/: {percentage_used}% 󰋊";
-                path = "/";
+                paths = [ "/" ];
                 tooltip-format = "Used on /: {used} / {total}";
                 interval = 30;
                 on-click = terminalShellCmd "echo && df -h | less";
@@ -345,7 +345,7 @@ args@{
             // lib.optionalAttrs config.nx.linux.storage."luks-data-drive".enable {
               "disk#2" = {
                 format = "data: {percentage_used}% 󰆼";
-                path = "/data";
+                paths = [ "/data" ];
                 tooltip-format = "Used on /data: {used} / {total}";
                 interval = 30;
                 on-click = terminalShellCmd "echo && df -h | less";
@@ -354,7 +354,7 @@ args@{
             // lib.optionalAttrs config.nx.linux.storage."luks-data-drive-extra".enable {
               "disk#3" = {
                 format = "extra: {percentage_used}% 󰆼";
-                path = "/data-extra";
+                paths = [ "/data-extra" ];
                 tooltip-format = "Used on /data-extra: {used} / {total}";
                 interval = 30;
                 on-click = terminalShellCmd "echo && df -h | less";
