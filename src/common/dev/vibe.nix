@@ -82,7 +82,7 @@ in
         "deepseek-v4-1-flash-1017"
         "local"
       ];
-      default = "mistral-large-4-0";
+      default = "mistral-5-0-flash";
       description = "Default model used by Vibe.";
     };
 
