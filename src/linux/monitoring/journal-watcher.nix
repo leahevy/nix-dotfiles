@@ -534,6 +534,11 @@ args@{
               kernel = true;
               string = "FAT-fs \\(${removableDev}[0-9]*\\): Volume was not properly unmounted\\.";
             }
+            {
+              service = "systemd-logind.service";
+              tag = "systemd-logind";
+              string = "[^:]+:[0-9]+: Version string '[^']+' is not a valid version, accepting anyway\\.";
+            }
           ];
         };
 

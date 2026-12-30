@@ -34,6 +34,7 @@
   ];
   nixpkgs.config.allowUnfreePredicate = unfreePredicate;
   nixpkgs.config.permittedInsecurePackages = variables.temporarilyAllowedInsecurePackages or [ ];
+  nixpkgs.config.problems.handlers = variables.temporarilyAllowedBrokenPackages or { };
 
   boot.loader.raspberry-pi.bootloader = "kernel";
 

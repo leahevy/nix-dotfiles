@@ -37,7 +37,6 @@ in
         diskoDevices = config.disko.devices or { };
         usesLuks = (config.boot.initrd.luks.devices or { }) != { };
         usesLvm = (diskoDevices.lvm_vg or { }) != { };
-        usesSystemdInitrd = config.boot.initrd.systemd.enable;
         hasDesktop = helpers.hasDesktop config;
         isVM = config.nx.profile.isVirtual;
         kernel = host.kernel;
@@ -55,8 +54,8 @@ in
           extraModulePackages = kernel.extraModulePackages or [ ];
           initrd =
             let
-              pick = set: if usesSystemdInitrd then set.systemdBootModules else set.classicBootModules;
-              pickInitrd = set: if usesSystemdInitrd then set.systemdInitrdModules else set.classicInitrdModules;
+              pick = set: set.bootModules;
+              pickInitrd = set: set.initrdModules;
             in
             {
               availableKernelModules =
@@ -66,9 +65,7 @@ in
                 ++ lib.optionals (kernel.addOpticalDriveModules && hasDesktop && !isVM) (
                   pick kernel.defaults.opticalDriveModules
                 )
-                ++ lib.optionals kernel.addFilesystemModules (pick kernel.defaults.filesystemModules)
-                ++ lib.optionals (!usesSystemdInitrd && (usesLuks || usesLvm)) [ "dm_mod" ]
-                ++ lib.optionals (!usesSystemdInitrd && usesLuks) [ "dm_crypt" ];
+                ++ lib.optionals kernel.addFilesystemModules (pick kernel.defaults.filesystemModules);
               kernelModules =
                 (kernel.initrdModules or [ ])
                 ++ lib.optionals (kernel.addPhysicalModules && !isVM) (pickInitrd kernel.defaults.physicalModules)
@@ -78,8 +75,6 @@ in
                 )
                 ++ lib.optionals kernel.addFilesystemModules (pickInitrd kernel.defaults.filesystemModules)
                 ++ lib.optionals usesLvm [ "dm-snapshot" ];
-
-              systemd.enable = kernel.systemdInitrd;
             };
 
           kernelPackages = lib.mkIf ((host.hardware.board or null) != "pi5") (

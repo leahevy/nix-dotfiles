@@ -15,6 +15,7 @@ args@{
 
   unfree = [
     "discord"
+    "discord-unwrapped"
   ];
 
   module = {

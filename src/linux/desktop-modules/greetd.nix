@@ -43,8 +43,6 @@ args@{
         };
       in
       {
-        boot.initrd.systemd.enable = lib.mkForce true;
-
         environment.systemPackages =
           (with pkgs; [
             uwsm
@@ -109,7 +107,7 @@ args@{
         services.dbus.packages =
           if isGnome then
             (with pkgs; [
-              gcr
+              gcr_4
               gnome-keyring
             ])
           else if isKDE then

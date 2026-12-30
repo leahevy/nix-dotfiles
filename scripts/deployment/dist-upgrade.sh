@@ -38,6 +38,7 @@ OLD_VERSION=$(sed -n 's/.*current-release = "\([0-9][0-9]\.[0-9][0-9]\)".*/\1/p'
 
 echo -e "Updating version references in ${WHITE}nxcore/flake.nix${RESET}..."
 sed -i "s/[0-9][0-9]\.[0-9][0-9]/$NIXOS_VERSION/g" "$NXCORE_DIR/flake.nix"
+sed -i "s|nixpkgs-${NIXOS_VERSION}-darwin/|nixpkgs-${NIXOS_VERSION}/|g" "$NXCORE_DIR/flake.nix"
 
 echo -e "Updating version in ${WHITE}nxcore/scripts/utils/deployment.nix${RESET}..."
 sed -i "s/  version = \"[0-9][0-9]\.[0-9][0-9]\"/  version = \"$NIXOS_VERSION\"/" "$NXCORE_DIR/scripts/utils/deployment.nix"
@@ -70,9 +71,9 @@ fi
 echo
 echo -e "Migrating packages from unstable to stable in ${WHITE}nxcore/src${RESET}..."
 
-find "$NXCORE_DIR/src" -name "*.nix" -type f ! -path "*/build/builders/*" -exec sed -i 's/with pkgs\.unstable/with pkgs/g' {} \;
-find "$NXCORE_DIR/src" -name "*.nix" -type f ! -path "*/build/builders/*" -exec sed -i 's/pkgs\.unstable\./pkgs\./g' {} \;
-find "$NXCORE_DIR/src" -name "*.nix" -type f ! -path "*/build/builders/*" -exec sed -i 's/\bunstable\.\([a-zA-Z_][a-zA-Z0-9_-]*\)/\1/g' {} \;
+find "$NXCORE_DIR/src" -name "*.nix" -type f ! -path "*/build/builders/*" ! -path "*/dev/devenv.nix" -exec sed -i 's/with pkgs\.unstable/with pkgs/g' {} \;
+find "$NXCORE_DIR/src" -name "*.nix" -type f ! -path "*/build/builders/*" ! -path "*/dev/devenv.nix" -exec sed -i 's/pkgs\.unstable\./pkgs\./g' {} \;
+find "$NXCORE_DIR/src" -name "*.nix" -type f ! -path "*/build/builders/*" ! -path "*/dev/devenv.nix" -exec sed -i 's/\bunstable\.\([a-zA-Z_][a-zA-Z0-9_-]*\)/\1/g' {} \;
 
 if [[ -d "$CONFIG_DIR/.git" ]]; then
 	echo -e "Migrating packages from unstable to stable in ${WHITE}nxconfig/modules${RESET}..."

@@ -29,6 +29,16 @@ args@{
   };
 
   module = {
+    enabled = config: {
+      nx.linux.monitoring.journal-watcher.ignorePatterns = [
+        {
+          service = "geoclue.service";
+          tag = "geoclue";
+          string = "Unknown IP source method '\\(null\\)', disabling source";
+        }
+      ];
+    };
+
     system =
       config:
       let
@@ -86,6 +96,7 @@ args@{
           staticAccuracy = self.settings.staticAccuracy;
           appConfig = mergedAppConfig;
         };
+
       };
   };
 }

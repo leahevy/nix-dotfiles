@@ -13,6 +13,8 @@ args@{
   group = "nvim-modules";
   input = "common";
 
+  unfree = [ "tree-sitter-http" ];
+
   settings = {
     enableHighlighting = true;
     enableIndentation = true;
@@ -61,7 +63,6 @@ args@{
       "lua"
       "make"
       "matlab"
-      "muttrc"
       "markdown"
       "markdown_inline"
       "mermaid"
@@ -92,7 +93,6 @@ args@{
       "ssh_config"
       "solidity"
       "scala"
-      "tmux"
       "turtle"
       "terraform"
       "toml"

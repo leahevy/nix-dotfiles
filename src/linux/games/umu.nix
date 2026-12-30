@@ -60,6 +60,12 @@ args@{
           user = true;
           unitless = true;
         }
+        {
+          tag = "waybar";
+          string = "Item 'wine-[0-9a-fx]+-[0-9]+': No icon name or pixmap given\\.";
+          user = true;
+          unitless = true;
+        }
       ];
     };
 

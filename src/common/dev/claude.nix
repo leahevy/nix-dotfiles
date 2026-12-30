@@ -1331,17 +1331,25 @@ in
         inherit (agentHarness) wrapperOptionParsingScript commonSetupScript mkSandboxExecBody;
         sandboxExecBody = mkSandboxExecBody false;
         sandboxExecBodyDebug = mkSandboxExecBody true;
-        claude-with-plans = pkgs.writeShellScriptBin "claude" ''
-          ${commonSetupScript}
-          export CLAUDE_ISOLATION_CONTEXT=none
-          exec ${baseClaude}/bin/claude "$@"
-        '';
-        claude-firejail = pkgs.writeShellScriptBin "claude" ''
-          ${wrapperOptionParsingScript}
-          ${commonSetupScript}
-          set -- ${baseClaude}/bin/claude "$@"
-          ${sandboxExecBody}
-        '';
+        claude-with-plans =
+          (pkgs.writeShellScriptBin "claude" ''
+            ${commonSetupScript}
+            export CLAUDE_ISOLATION_CONTEXT=none
+            exec ${baseClaude}/bin/claude "$@"
+          '')
+          // {
+            version = pkgs.claude-code.version;
+          };
+        claude-firejail =
+          (pkgs.writeShellScriptBin "claude" ''
+            ${wrapperOptionParsingScript}
+            ${commonSetupScript}
+            set -- ${baseClaude}/bin/claude "$@"
+            ${sandboxExecBody}
+          '')
+          // {
+            version = pkgs.claude-code.version;
+          };
         claude-test-sandbox-exec = pkgs.writeShellScriptBin "claude-test-sandbox-exec" ''
           ${wrapperOptionParsingScript}
           ${commonSetupScript}

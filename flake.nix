@@ -52,7 +52,7 @@
     # -----------------------------------------------------------------------------
 
     nix-flatpak = {
-      url = "github:leahevy/nix-flatpak/v0.7.0";
+      url = "github:leahevy/nix-flatpak/7c7c1739cf476c2f85642f441f967cd91f479d2c"; # v0.8.0
     };
 
     sops-nix = {
@@ -61,7 +61,7 @@
     };
 
     disko = {
-      url = "github:leahevy/disko/v1.13.0";
+      url = "github:leahevy/disko/2e99380b326b8007a24c3ab27551a9de8c652e1c"; # HEAD (post-v1.13.0)
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -72,16 +72,15 @@
     };
 
     lanzaboote = {
-      url = "github:leahevy/lanzaboote/v1.0.0";
+      url = "github:leahevy/lanzaboote/c1c5edd31802d181c8aa2c71588995d93425d650"; # v1.2.0
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.pre-commit.inputs.flake-compat.follows = "flake-compat";
     };
 
     nixos-anywhere = {
-      url = "github:leahevy/nixos-anywhere/1.13.0";
+      url = "github:leahevy/nixos-anywhere/58bdb570377fd6e8b6c59132daa649617d19833e"; # v1.14.0
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.nixos-stable.follows = "nixpkgs";
-      inputs.flake-parts.follows = "flake-parts";
       inputs.disko.follows = "disko";
       inputs.treefmt-nix.follows = "treefmt-nix";
       inputs.nixos-images.inputs.nixos-stable.follows = "nixpkgs";
@@ -115,15 +114,15 @@
     # -----------------------------------------------------------------------------
 
     nixpkgs = {
-      url = "https://channels.nixos.org/nixos-26.05/nixexprs.tar.zst";
+      url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
     };
 
     nixpkgs-nix = {
-      url = "https://channels.nixos.org/nixos-26.05/nixexprs.tar.zst";
+      url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
     };
 
     nixpkgs-darwin = {
-      url = "https://channels.nixos.org/nixpkgs-26.05-darwin/nixexprs.tar.zst";
+      url = "https://channels.nixos.org/nixpkgs-26.11/nixexprs.tar.zst";
     };
 
     nixpkgs-unstable = {
@@ -135,26 +134,27 @@
     # -----------------------------------------------------------------------------
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     stylix = {
-      url = "github:nix-community/stylix/release-26.05";
+      url = "github:nix-community/stylix/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
       inputs.systems.follows = "nix-systems";
+      inputs.base16.inputs.nixpkgs.follows = "nixpkgs";
     };
 
     nixvim = {
-      url = "github:nix-community/nixvim/nixos-26.05";
+      url = "github:nix-community/nixvim/nixos-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
       inputs.systems.follows = "nix-systems";
     };
 
     nix-darwin = {
-      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

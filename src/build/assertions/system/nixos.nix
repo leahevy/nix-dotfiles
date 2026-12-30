@@ -203,10 +203,7 @@ in
         assertion = needsInitrdSSH -> host.remote.initrdSSHHostPrivateKey != null;
         message = "host.remote.initrdSSHHostPrivateKey must be set when LUKS devices are present on a remotely managed host!";
       }
-      {
-        assertion = needsInitrdSSH -> (config.boot.initrd.systemd.enable or false);
-        message = "boot.initrd.systemd.enable must be true when LUKS is present on a remotely managed host (required for initrd SSH unlock)!";
-      }
+
     ]
   )
   ++ [

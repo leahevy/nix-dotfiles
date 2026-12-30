@@ -539,6 +539,28 @@ args@{
           done
         '';
 
+      pushoverMailElfWrapper =
+        mailScript:
+        pkgs.stdenv.mkDerivation {
+          name = "pushover-mail-elf-wrapper";
+          src = pkgs.writeText "pushover-mail-wrapper.c" ''
+            #include <unistd.h>
+            static const char target[] = "${mailScript}/bin/pushover-mail";
+            int main(int argc, char *argv[]) {
+                argv[0] = "sendmail";
+                execv(target, argv);
+                return 1;
+            }
+          '';
+          dontUnpack = true;
+          dontConfigure = true;
+          buildPhase = "cc -o sendmail-wrapper $src";
+          installPhase = ''
+            mkdir -p $out/bin
+            cp sendmail-wrapper $out/bin/sendmail-wrapper
+          '';
+        };
+
       pushoverMailScript =
         config: pushoverSendPackage:
         pkgs.writeShellScriptBin "pushover-mail" ''
@@ -950,7 +972,7 @@ args@{
 
           security.wrappers = lib.optionalAttrs enableSendmail {
             "sendmail" = {
-              source = "${config.nx.linux.notifications.pushover.mailScript}/bin/pushover-mail";
+              source = "${pushoverMailElfWrapper config.nx.linux.notifications.pushover.mailScript}/bin/sendmail-wrapper";
               owner = "root";
               group = "root";
               permissions = "u+rwx,g+rx,o+rx";

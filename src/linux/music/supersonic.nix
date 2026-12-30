@@ -16,6 +16,7 @@ args@{
 
   submodules = lib.optionalAttrs self.isLinux {
     linux.software.flatpak = true;
+    common.graphics.fyne = true;
   };
 
   module = {
@@ -47,7 +48,7 @@ args@{
         "supersonic"
       ];
       nx.linux.desktop.niri.protectedAppIds = [
-        (if self.user.isStandalone then "io.github.supersonic-app.supersonic" else "Supersonic")
+        "io.github.supersonic-app.supersonic"
       ];
     };
 
@@ -56,9 +57,7 @@ args@{
         settings = {
           binds = with config.lib.niri.actions; {
             "Mod+Ctrl+Alt+T" = {
-              action = spawn-sh "niri-scratchpad --app-id ${
-                if self.user.isStandalone then "io.github.supersonic-app.supersonic" else "Supersonic"
-              } --all-windows --spawn supersonic";
+              action = spawn-sh "niri-scratchpad --app-id io.github.supersonic-app.supersonic --all-windows --spawn supersonic";
               hotkey-overlay.title = "Apps:Supersonic";
             };
           };
@@ -67,7 +66,7 @@ args@{
             {
               matches = [
                 {
-                  app-id = if self.user.isStandalone then "io.github.supersonic-app.supersonic" else "Supersonic";
+                  app-id = "io.github.supersonic-app.supersonic";
                 }
               ];
               open-on-workspace = "scratch";

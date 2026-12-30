@@ -114,6 +114,7 @@ args@{
         package = lib.mkIf (
           self.host.hardware.gpuArchitecture == "pascal"
         ) config.boot.kernelPackages.nvidiaPackages.legacy_580;
+        modesetting.enable = true;
         powerManagement = lib.mkIf self.settings.withPowerManagement {
           enable = true;
           finegrained = false;
@@ -129,6 +130,13 @@ args@{
 
       boot.kernelParams = lib.optionals self.settings.disableGspFirmware [
         "nvidia.NVreg_EnableGpuFirmware=0"
+      ];
+
+      boot.initrd.kernelModules = lib.optionals (self.linux.isModuleEnabled "boot.plymouth") [
+        "nvidia"
+        "nvidia_modeset"
+        "nvidia_uvm"
+        "nvidia_drm"
       ];
 
       services.udev.extraRules = lib.optionalString self.settings.disableDisplayAudio ''

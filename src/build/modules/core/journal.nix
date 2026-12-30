@@ -15,9 +15,11 @@ args@{
 
   module = {
     system = config: {
-      services.journald.extraConfig = ''
-        ForwardToWall=no
-      '';
+      services.journald.settings = {
+        Journal = {
+          ForwardToWall = false;
+        };
+      };
     };
   };
 }

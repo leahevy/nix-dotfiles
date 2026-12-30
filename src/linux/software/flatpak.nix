@@ -74,7 +74,7 @@ args@{
     };
 
     ifEnabled.linux.desktop-modules.wayland.home = config: {
-      services.flatpak.overrides.global.Context.sockets = [
+      services.flatpak.overrides.settings.global.Context.sockets = [
         "wayland"
         "fallback-x11"
       ];

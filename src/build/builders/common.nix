@@ -195,6 +195,7 @@ let
         config = {
           allowUnfreePredicate = unfreePredicate;
           permittedInsecurePackages = variables.temporarilyAllowedInsecurePackages or [ ];
+          problems.handlers = variables.temporarilyAllowedBrokenPackages or { };
         };
       };
 
@@ -217,6 +218,7 @@ let
         config = {
           allowUnfreePredicate = unfreePredicate;
           permittedInsecurePackages = variables.temporarilyAllowedInsecurePackages or [ ];
+          problems.handlers = variables.temporarilyAllowedBrokenPackages or { };
         };
       };
 
@@ -285,6 +287,7 @@ let
           config = {
             allowUnfreePredicate = unfreePredicate;
             permittedInsecurePackages = variables.temporarilyAllowedInsecurePackages or [ ];
+            problems.handlers = variables.temporarilyAllowedBrokenPackages or { };
           };
         };
 

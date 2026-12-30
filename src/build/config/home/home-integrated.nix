@@ -93,6 +93,7 @@ in
   nixpkgs = {
     config.allowUnfreePredicate = unfreePredicate;
     config.permittedInsecurePackages = variables.temporarilyAllowedInsecurePackages or [ ];
+    config.problems.handlers = variables.temporarilyAllowedBrokenPackages or { };
     overlays = allOverlays;
   };
 

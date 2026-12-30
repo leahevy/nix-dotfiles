@@ -215,7 +215,7 @@ te_eval() {
 
 	echo "Evaluating $attr..."
 	local drv
-	drv=$(nix eval --raw --no-write-lock-file \
+	drv=$(nix eval --raw --no-write-lock-file --show-trace \
 		--override-input core "git+file://$TE_CORE_DIR" \
 		"git+file://$TE_WORKDIR/config#$attr")
 

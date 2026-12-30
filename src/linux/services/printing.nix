@@ -47,6 +47,11 @@ args@{
   module = {
     enabled = config: {
       nx.linux.monitoring.journal-watcher.ignorePatterns = [
+        {
+          service = "cups.service";
+          tag = "cupsd";
+          string = "Unable to change ownership of \"/etc/cups.*\" - Bad file descriptor";
+        }
         { string = "CreateDevice failed: org\\.freedesktop\\.DBus\\.Error\\.ServiceUnknown"; }
         { string = "CreateProfile failed: org\\.freedesktop\\.DBus\\.Error\\.ServiceUnknown"; }
         { string = "The printer .* does not support requests with attribute set"; }
@@ -54,11 +59,6 @@ args@{
           tag = "cupsd";
           unitless = true;
           string = "The printer .* does not support requests with attribute set";
-        }
-        {
-          string = "Stopping 'cups\\.service', but its triggering units are still active";
-          service = "ensure-printers.service";
-          tag = "systemctl";
         }
         {
           string = "Stopping 'cups\\.service', but its triggering units are still active";
@@ -105,11 +105,6 @@ args@{
         }
         {
           string = "^cups\\.socket$";
-          service = "ensure-printers.service";
-          tag = "systemctl";
-        }
-        {
-          string = "^cups\\.socket$";
           tag = "systemctl";
           unitless = true;
         }
@@ -118,6 +113,11 @@ args@{
           user = true;
           unitless = true;
           string = "Failed to enqueue SYSTEMD_USER_WANTS job, ignoring: Transaction for printer\\.target/start is destructive";
+        }
+        {
+          service = "cups.service";
+          tag = "cupsd";
+          string = "CreateProfile failed: org\\.freedesktop\\.ColorManager\\.AlreadyExists:profile id '.*' already exists";
         }
       ]
       ++ lib.optionals self.settings.withAvahi [
@@ -198,35 +198,14 @@ args@{
           ++ self.settings.additionalEnsurePrinters;
       };
 
-      systemd.services.ensure-printers =
+      systemd.services.cups =
         lib.mkIf (self.settings.configureDefaultPrinter || self.settings.additionalEnsurePrinters != [ ])
           {
-            after = [
-              "cups.service"
-              "network-online.target"
-            ];
-            wants = [
-              "cups.service"
-              "network-online.target"
-            ];
-            wantedBy = lib.mkForce [ ];
-            serviceConfig = {
-              SuccessExitStatus = "0 1";
-              Type = "oneshot";
-              RemainAfterExit = true;
-            };
-          };
-
-      systemd.timers.ensure-printers-delayed =
-        lib.mkIf (self.settings.configureDefaultPrinter || self.settings.additionalEnsurePrinters != [ ])
-          {
-            wantedBy = [ "timers.target" ];
             after = [ "network-online.target" ];
             wants = [ "network-online.target" ];
-            timerConfig = {
-              OnActiveSec = "45s";
-              Unit = "ensure-printers.service";
-            };
+            postStart = lib.mkBefore ''
+              set +e
+            '';
           };
 
       users.users = lib.mkIf self.settings.addMainUserToGroup {
@@ -239,12 +218,12 @@ args@{
         lib.mkIf (self.settings.configureDefaultPrinter || self.settings.additionalEnsurePrinters != [ ])
           [
             (pkgs.writeShellScriptBin "printers-detect" ''
-              echo "Restarting ensure-printers service..."
-              systemctl restart ensure-printers.service
+              echo "Restarting cups service to re-run printer setup..."
+              systemctl restart cups.service
               sleep 1
               echo
               echo "Service status:"
-              systemctl status ensure-printers.service --no-pager -l
+              systemctl status cups.service --no-pager -l
             '')
           ];
 

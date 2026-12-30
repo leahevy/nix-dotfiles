@@ -66,11 +66,6 @@ args@{
         stylix.targets.plymouth.enable = lib.mkForce false;
 
         boot = {
-          initrd = {
-            systemd.enable = lib.mkForce true;
-            verbose = false;
-          };
-
           consoleLogLevel = 3;
 
           kernelParams = [

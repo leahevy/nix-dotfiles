@@ -5,8 +5,8 @@
   latestLinuxOverride = null; # e.g. "linux_6_16";
   ltsLinuxOverride = null; # e.g. "linux_6_12";
 
-  current-release = "26.05";
-  state-version = "26.05";
+  current-release = "26.11";
+  state-version = "26.11";
 
   experimental-features = [
     "nix-command"
@@ -26,12 +26,11 @@
 
   allowedUnfreePackages = [ ];
 
-  temporarilyAllowedInsecurePackages = [
-    "electron-39.8.10"
-    "immich-2.7.5"
-    "pnpm-9.15.9"
-    "python3.13-python-jose-3.5.0"
-  ];
+  temporarilyAllowedBrokenPackages = {
+    "gtk+".broken = "ignore";
+  };
+
+  temporarilyAllowedInsecurePackages = [ ];
 
   persist = "/persist";
 
@@ -44,10 +43,7 @@
   unstablePackages = [
     "codex"
     "claude-code"
-    "mistral-vibe"
     "beeper"
-    "proton-ge-bin"
-    "umu-launcher"
   ];
   unstableLinuxPackages = [ ];
   unstableDarwinPackages = [ ];

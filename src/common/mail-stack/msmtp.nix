@@ -12,6 +12,8 @@ args@{
   group = "mail-stack";
   input = "common";
 
+  error = "Mail stack is broken: kwallet password storage needs migration to gnome-keyring!";
+
   submodules = {
     common = {
       mail-stack = {

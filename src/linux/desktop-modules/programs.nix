@@ -320,9 +320,10 @@ let
       name = "kwallet";
       additionalPackages = [
         kde.kwalletmanager
+        pkgs.gnome-keyring
+        pkgs.seahorse
       ];
       dirsToPersist = [ ".local/share/kwalletd" ];
-      filesToPersist = [ ".config/kwalletrc" ];
     };
     fileBrowser = mkKdeProgram {
       name = "pcmanfm";
@@ -563,7 +564,6 @@ let
   gnomePrograms = {
     wallet = mkGnomeProgram {
       name = "gnome-keyring";
-      dirsToPersist = [ ".local/share/keyrings" ];
     };
     fileBrowser = mkGnomeProgram { name = "nautilus"; };
     archiver = mkGnomeProgram { name = "file-roller"; };
@@ -646,6 +646,10 @@ in
 
   group = "desktop-modules";
   input = "linux";
+
+  submodules = {
+    linux.gnome.keyring = true;
+  };
 
   assertions = [
     {
@@ -792,6 +796,17 @@ in
             string = "^object_ref: assertion '!object_already_finalized' failed$";
             unitless = true;
             user = true;
+          }
+          {
+            tag = "ksecretd";
+            string = "Using kwallet without parent window!";
+            user = true;
+            unitless = true;
+          }
+          {
+            string = "Backend call failed: Could not activate remote peer 'org\\.freedesktop\\.impl\\.portal\\.desktop\\.kwallet': unit failed";
+            user = true;
+            unitless = true;
           }
         ];
         nx.linux.monitoring.journal-watcher.highlightPatterns = allHighlightPatterns;
@@ -1157,6 +1172,18 @@ in
             ++ (if isKDE then self.settings.additionalKDEFilesToPersist else [ ])
             ++ (if isGnome then self.settings.additionalGnomeFilesToPersist else [ ]);
           };
+
+        home.file.".config/kwalletrc".text =
+          if isPlasmaDesktop then
+            ''
+              [Wallet]
+              First Use=false
+            ''
+          else
+            ''
+              [Wallet]
+              Enabled=false
+            '';
       };
 
     linux.system = config: {
