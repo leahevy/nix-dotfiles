@@ -8,6 +8,13 @@ args@{
   ...
 }:
 let
+  pinnedNixpkgsRev = "f164193f910272090c0756d3da443c72030b1652";
+  pinnedNixpkgsVibeVersion = "3.2.9";
+  pinnedNixpkgsSrc = builtins.fetchTarball {
+    url = "https://github.com/NixOS/nixpkgs/archive/${pinnedNixpkgsRev}.tar.gz";
+    sha256 = "sha256-o5AX4lfETDhHuN+TwtYnnd5z00BnB2HBLhwaYFyqDBQ=";
+  };
+
   firejailProfileText = self.common.dev.agents-harness.exports.buildFirejailProfile [
     "whitelist \${HOME}/.vibe"
     "read-only \${HOME}/.vibe/AGENTS.md"
@@ -168,17 +175,20 @@ in
       (final: prev: {
         mistral-vibe =
           let
+            needsPin = lib.versionOlder prev.mistral-vibe.version pinnedNixpkgsVibeVersion;
+            pinnedPkgs = import pinnedNixpkgsSrc { system = prev.stdenv.hostPlatform.system; };
+            base = if needsPin then pinnedPkgs else prev;
             ourExt = _: pyPrev: {
               jsonpath-python = pyPrev.jsonpath-python.overridePythonAttrs (_: {
                 doCheck = false;
               });
             };
-            pkgFn = import "${prev.path}/pkgs/by-name/mi/mistral-vibe/package.nix";
+            pkgFn = import "${base.path}/pkgs/by-name/mi/mistral-vibe/package.nix";
             useNewInterface = (builtins.functionArgs pkgFn) ? python3Packages;
-            python3 = prev.python3 // {
+            python3 = base.python3 // {
               override =
                 args:
-                prev.python3.override (
+                base.python3.override (
                   if args ? packageOverrides then
                     args // { packageOverrides = lib.composeExtensions ourExt args.packageOverrides; }
                   else
@@ -186,11 +196,23 @@ in
                 );
             };
           in
-          if useNewInterface then prev.mistral-vibe else prev.mistral-vibe.override { inherit python3; };
+          if useNewInterface then base.mistral-vibe else base.mistral-vibe.override { inherit python3; };
       })
     ];
 
     enabled = config: {
+      nx.flakeInputs.extra =
+        lib.mkIf
+          (lib.versionOlder
+            self.inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.mistral-vibe.version
+            pinnedNixpkgsVibeVersion
+          )
+          [
+            {
+              name = "nixpkgs-vibe-pin";
+              source = pinnedNixpkgsSrc;
+            }
+          ];
       nx.common.dev.agents.enabledAgents = [ "vibe" ];
       nx.common.dev.agents.preferredAgent = lib.mkForce "vibe";
 
