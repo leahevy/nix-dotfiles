@@ -228,6 +228,7 @@ args@{
             PAPERLESS_ADMIN_USER = adminUser;
             PAPERLESS_CONSUMER_RECURSIVE = true;
             PAPERLESS_USE_X_FORWARD_HOST = true;
+            PAPERLESS_ALLOWED_HOSTS = "${subdomain}.${domain},127.0.0.1";
             PAPERLESS_PROXY_SSL_HEADER = [
               "HTTP_X_FORWARDED_PROTO"
               "https"
