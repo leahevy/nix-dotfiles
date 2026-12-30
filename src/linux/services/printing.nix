@@ -114,6 +114,11 @@ args@{
           unitless = true;
           string = "Failed to enqueue SYSTEMD_USER_WANTS job, ignoring: Transaction for printer\\.target/start is destructive";
         }
+        {
+          service = "cups.service";
+          tag = "cupsd";
+          string = "CreateProfile failed: org\\.freedesktop\\.ColorManager\\.AlreadyExists:profile id '.*' already exists";
+        }
       ]
       ++ lib.optionals self.settings.withAvahi [
         {
