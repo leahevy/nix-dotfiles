@@ -375,6 +375,15 @@ args@{
                 client_max_body_size 50m;
               '';
             };
+            locations."/api/" = {
+              proxyPass = "http://127.0.0.1:28981";
+              extraConfig = ''
+                proxy_set_header Host $host;
+                proxy_set_header Accept-Encoding "identity";
+                client_max_body_size 50m;
+                gzip off;
+              '';
+            };
           };
         };
     };
@@ -442,11 +451,10 @@ args@{
                 "paperless"
                 "general"
               ];
-              enable_http = true;
-              search_url = "http://127.0.0.1:28981/api/documents/?query={query}";
+              enable_http = domain == null || paperlessExposed == false;
+              search_url = "${publicBase}/api/documents/?query={query}";
               headers = {
                 Authorization = "Token $PAPERLESS_TOKEN";
-                Accept-Encoding = "identity";
               };
               results_query = "results";
               title_query = "title";
