@@ -21,5 +21,14 @@ args@{
         ];
       };
     };
+
+    ifEnabled.linux.desktop.niri.home = config: {
+      programs.niri.settings.window-rules = [
+        {
+          matches = [ { app-id = "org.gnome.seahorse.Application"; } ];
+          open-floating = true;
+        }
+      ];
+    };
   };
 }

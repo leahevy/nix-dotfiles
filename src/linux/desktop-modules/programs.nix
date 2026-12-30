@@ -320,6 +320,8 @@ let
       name = "kwallet";
       additionalPackages = [
         kde.kwalletmanager
+        pkgs.gnome-keyring
+        pkgs.seahorse
       ];
       dirsToPersist = [ ".local/share/kwalletd" ];
       filesToPersist = [ ".config/kwalletrc" ];
@@ -563,7 +565,6 @@ let
   gnomePrograms = {
     wallet = mkGnomeProgram {
       name = "gnome-keyring";
-      dirsToPersist = [ ".local/share/keyrings" ];
     };
     fileBrowser = mkGnomeProgram { name = "nautilus"; };
     archiver = mkGnomeProgram { name = "file-roller"; };
@@ -646,6 +647,10 @@ in
 
   group = "desktop-modules";
   input = "linux";
+
+  submodules = {
+    linux.gnome.keyring = true;
+  };
 
   assertions = [
     {
