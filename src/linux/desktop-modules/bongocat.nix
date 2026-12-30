@@ -25,7 +25,7 @@ args@{
       else
         null;
     package = pkgs.wayland-bongocat;
-    xOffset = 0;
+    xOffset = 251;
     catSize = 160;
     visibleFraction = 0.66;
   };
@@ -91,7 +91,9 @@ args@{
         let
           displayScale =
             if config.nx.linux.desktop.niri.enable then config.nx.linux.desktop.niri.mainDisplayScale else 1.0;
-          scaledXOffset = builtins.floor ((1.0 * self.settings.xOffset) / displayScale);
+          isWidescreen = helpers.resolveFromHostOrUser config [ "displays" "mainIsWidescreen" ] false;
+          widescreenFactor = if isWidescreen then (3440.0 / 1920.0) else 1.0;
+          scaledXOffset = builtins.floor ((1.0 * self.settings.xOffset) * widescreenFactor / displayScale);
           overlayHeight = builtins.floor (self.settings.catSize * self.settings.visibleFraction);
           scaledYOffset = builtins.floor (
             self.settings.catSize * (1.0 - self.settings.visibleFraction) / 2.0
