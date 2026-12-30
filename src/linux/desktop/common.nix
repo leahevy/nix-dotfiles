@@ -223,6 +223,11 @@ args@{
           user = true;
         }
         {
+          service = "colord.service";
+          tag = "colord";
+          string = "failed to get edid data: EDID length is too small";
+        }
+        {
           string = "kf\\.coreaddons:.*";
           user = true;
         }
