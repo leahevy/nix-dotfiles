@@ -324,7 +324,6 @@ let
         pkgs.seahorse
       ];
       dirsToPersist = [ ".local/share/kwalletd" ];
-      filesToPersist = [ ".config/kwalletrc" ];
     };
     fileBrowser = mkKdeProgram {
       name = "pcmanfm";
@@ -798,6 +797,17 @@ in
             unitless = true;
             user = true;
           }
+          {
+            tag = "ksecretd";
+            string = "Using kwallet without parent window!";
+            user = true;
+            unitless = true;
+          }
+          {
+            string = "Backend call failed: Could not activate remote peer 'org\\.freedesktop\\.impl\\.portal\\.desktop\\.kwallet': unit failed";
+            user = true;
+            unitless = true;
+          }
         ];
         nx.linux.monitoring.journal-watcher.highlightPatterns = allHighlightPatterns;
 
@@ -1162,6 +1172,18 @@ in
             ++ (if isKDE then self.settings.additionalKDEFilesToPersist else [ ])
             ++ (if isGnome then self.settings.additionalGnomeFilesToPersist else [ ]);
           };
+
+        home.file.".config/kwalletrc".text =
+          if isPlasmaDesktop then
+            ''
+              [Wallet]
+              First Use=false
+            ''
+          else
+            ''
+              [Wallet]
+              Enabled=false
+            '';
       };
 
     linux.system = config: {
