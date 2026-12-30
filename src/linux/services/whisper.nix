@@ -510,7 +510,6 @@ in
             SystemCallFilter = [
               "@system-service"
               "~@privileged"
-              "~@resources"
             ];
             RestrictAddressFamilies = [
               "AF_UNIX"
@@ -580,7 +579,6 @@ in
             SystemCallFilter = [
               "@system-service"
               "~@privileged"
-              "~@resources"
             ];
             RestrictAddressFamilies = [
               "AF_UNIX"
