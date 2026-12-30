@@ -170,6 +170,11 @@ args@{
                 recommendedProxySettings = false;
                 extraConfig = internalGuard + proxyHeaders;
               };
+              locations."/status" = {
+                proxyPass = "http://127.0.0.1:${toString port}";
+                recommendedProxySettings = false;
+                extraConfig = internalGuard + proxyHeaders;
+              };
               locations."/".return = "404";
             };
           }
@@ -231,7 +236,7 @@ args@{
             if uiExposed then
               "https://${gl.subdomain}.${domain}"
             else
-              "https://${gl.apiSubdomain}.${domain}/api/4/status";
+              "https://${gl.apiSubdomain}.${domain}/status";
         in
         {
           nx.linux.server.dashboard.services = [
@@ -246,7 +251,7 @@ args@{
                 {
                   type = "glances";
                   url = "http://127.0.0.1:${toString gl.port}";
-                  version = 4;
+                  version = 5;
                   metric = gl.dashboardWidgetMetric;
                 }
               ];
@@ -270,7 +275,7 @@ args@{
             {
               "R+55 - Glances API responds" = ''
                 RESPONSE=$(${pkgs.curl}/bin/curl -fsS --connect-timeout 5 --max-time 10 \
-                  "http://127.0.0.1:${toString gl.port}/api/4/status" 2>&1) || {
+                  "http://127.0.0.1:${toString gl.port}/status" 2>&1) || {
                   printf '%s\n' "$RESPONSE" >&3
                   exit 1
                 }
@@ -279,7 +284,7 @@ args@{
               "R+56 - Glances API auth enforced" = ''
                 CODE=$(${pkgs.curl}/bin/curl -s -o /dev/null -w '%{http_code}' \
                   --connect-timeout 5 --max-time 10 \
-                  "https://${gl.apiSubdomain}.${domain}/api/4/status" || true)
+                  "https://${gl.apiSubdomain}.${domain}/api/5/uptime" || true)
                 printf 'api vhost status: %s\n' "$CODE" >&3
                 case "$CODE" in
                   401|403) exit 0 ;;
