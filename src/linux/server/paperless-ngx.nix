@@ -455,6 +455,7 @@ args@{
               search_url = "${publicBase}/api/documents/?query={query}";
               headers = {
                 Authorization = "Token $PAPERLESS_TOKEN";
+                Accept = "application/json";
               };
               results_query = "results";
               title_query = "title";
