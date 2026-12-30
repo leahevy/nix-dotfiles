@@ -90,7 +90,7 @@ args@{
         environment.etc."geoclue/geoclue.conf".text = lib.mkAfter ''
 
           [ip-source]
-          enable=false
+          allowed=false
         '';
       };
   };
