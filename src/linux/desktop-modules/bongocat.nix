@@ -25,10 +25,9 @@ args@{
       else
         null;
     package = pkgs.wayland-bongocat;
-    xOffset = -280;
-    yOffset = 45;
-    catSize = 120;
-    overlayHeight = 130;
+    xOffset = 0;
+    catSize = 160;
+    visibleFraction = 0.66;
   };
 
   module =
@@ -90,6 +89,14 @@ args@{
       home =
         config:
         let
+          displayScale =
+            if config.nx.linux.desktop.niri.enable then config.nx.linux.desktop.niri.mainDisplayScale else 1.0;
+          scaledXOffset = builtins.floor ((1.0 * self.settings.xOffset) / displayScale);
+          overlayHeight = builtins.floor (self.settings.catSize * self.settings.visibleFraction);
+          scaledYOffset = builtins.floor (
+            self.settings.catSize * (1.0 - self.settings.visibleFraction) / 2.0
+          );
+
           findKeydScript = pkgs.writeShellScript "find-keyd-device" ''
             for device in /dev/input/event*; do
               device_name=$(cat /sys/class/input/$(basename "$device")/device/name 2>/dev/null || echo "")
@@ -102,16 +109,16 @@ args@{
           '';
 
           configContent = ''
-            cat_x_offset=${builtins.toString self.settings.xOffset}
-            cat_y_offset=${builtins.toString self.settings.yOffset}
+            cat_x_offset=${builtins.toString scaledXOffset}
+            cat_y_offset=${builtins.toString scaledYOffset}
             cat_align=center
 
             cat_height=${builtins.toString self.settings.catSize}
 
-            overlay_height=${builtins.toString self.settings.overlayHeight}
+            overlay_height=${builtins.toString overlayHeight}
             overlay_opacity=0
             overlay_position=bottom
-            layer=bottom
+            layer=top
 
             idle_frame=0
             fps=30
