@@ -288,8 +288,14 @@ args@{
           (lib.mkIf enableOIDC {
             nx-paperless-oidc-prep = {
               description = "Prepare Paperless OIDC provider environment";
-              before = [ "paperless-web.service" ];
-              wantedBy = [ "paperless-web.service" ];
+              before = [
+                "paperless-web.service"
+                "paperless-secret-key.service"
+              ];
+              wantedBy = [
+                "paperless-web.service"
+                "paperless-secret-key.service"
+              ];
               partOf = [ "paperless-web.service" ];
               restartTriggers = [
                 config.sops.secrets."paperless-oidc-id".sopsFile
