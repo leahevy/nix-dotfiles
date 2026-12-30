@@ -446,7 +446,7 @@ args@{
               search_url = "http://127.0.0.1:28981/api/documents/?query={query}";
               headers = {
                 Authorization = "Token $PAPERLESS_TOKEN";
-                Accept-Encoding = "gzip, deflate";
+                Accept-Encoding = "identity";
               };
               results_query = "results";
               title_query = "title";
