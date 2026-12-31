@@ -1257,6 +1257,180 @@ rec {
     in
     "${toString nextYear}.${nextMonth}";
 
+  # Returns the letter-to-color palette for a given theme tint name.
+  # Palettes avoid the tint hue; falls back to a neutral rainbow set.
+  # Usage: helpers.hostLetterColors "blue"
+  hostLetterColors =
+    tint:
+    if tint == "blue" then
+      {
+        _ = "#FFFFFF";
+        a = "#C567E4";
+        b = "#DA67E4";
+        c = "#E467DA";
+        d = "#E467C5";
+        e = "#E467B0";
+        f = "#E4679C";
+        g = "#E46787";
+        h = "#E46774";
+        i = "#E47467";
+        j = "#E48767";
+        k = "#E49C67";
+        l = "#E4B067";
+        m = "#E4C567";
+        n = "#E4DA67";
+        o = "#DAE467";
+        p = "#C5E467";
+        q = "#B0E467";
+        r = "#9CE467";
+        s = "#87E467";
+        t = "#74E467";
+        u = "#67E474";
+        v = "#67E487";
+        w = "#67E49C";
+        x = "#67E4B0";
+        y = "#67E4C5";
+        z = "#67E4DA";
+      }
+    else if tint == "green" then
+      {
+        _ = "#FFFFFF";
+        a = "#67E4DA";
+        b = "#67DAE4";
+        c = "#67C5E4";
+        d = "#67B0E4";
+        e = "#679CE4";
+        f = "#6787E4";
+        g = "#6774E4";
+        h = "#7467E4";
+        i = "#8767E4";
+        j = "#9C67E4";
+        k = "#B067E4";
+        l = "#C567E4";
+        m = "#DA67E4";
+        n = "#E467DA";
+        o = "#E467C5";
+        p = "#E467B0";
+        q = "#E4679C";
+        r = "#E46787";
+        s = "#E46774";
+        t = "#E47467";
+        u = "#E48767";
+        v = "#E49C67";
+        w = "#E4B067";
+        x = "#E4C567";
+        y = "#E4DA67";
+        z = "#DAE467";
+      }
+    else if tint == "red" then
+      {
+        _ = "#FFFFFF";
+        a = "#E4DA67";
+        b = "#DAE467";
+        c = "#C5E467";
+        d = "#B0E467";
+        e = "#9CE467";
+        f = "#87E467";
+        g = "#74E467";
+        h = "#67E474";
+        i = "#67E487";
+        j = "#67E49C";
+        k = "#67E4B0";
+        l = "#67E4C5";
+        m = "#67E4DA";
+        n = "#67DAE4";
+        o = "#67C5E4";
+        p = "#67B0E4";
+        q = "#679CE4";
+        r = "#6787E4";
+        s = "#6774E4";
+        t = "#7467E4";
+        u = "#8767E4";
+        v = "#9C67E4";
+        w = "#B067E4";
+        x = "#C567E4";
+        y = "#DA67E4";
+        z = "#E467DA";
+      }
+    else if tint == "yellow" then
+      {
+        _ = "#FFFFFF";
+        a = "#74E467";
+        b = "#67E474";
+        c = "#67E487";
+        d = "#67E49C";
+        e = "#67E4B0";
+        f = "#67E4C5";
+        g = "#67E4DA";
+        h = "#67DAE4";
+        i = "#67C5E4";
+        j = "#67B0E4";
+        k = "#679CE4";
+        l = "#6787E4";
+        m = "#6774E4";
+        n = "#7467E4";
+        o = "#8767E4";
+        p = "#9C67E4";
+        q = "#B067E4";
+        r = "#C567E4";
+        s = "#DA67E4";
+        t = "#E467DA";
+        u = "#E467C5";
+        v = "#E467B0";
+        w = "#E4679C";
+        x = "#E46787";
+        y = "#E46774";
+        z = "#E47467";
+      }
+    else
+      {
+        _ = "#FFFFFF";
+        a = "#E05252";
+        b = "#E07352";
+        c = "#E09652";
+        d = "#E0B752";
+        e = "#E0D552";
+        f = "#C9E052";
+        g = "#ACE052";
+        h = "#89E052";
+        i = "#68E052";
+        j = "#52E05D";
+        k = "#52E07E";
+        l = "#52E09E";
+        m = "#52E0BF";
+        n = "#52E0E0";
+        o = "#52BFE0";
+        p = "#86BDEB";
+        q = "#86A5EB";
+        r = "#868DEB";
+        s = "#9A86EB";
+        t = "#B486EB";
+        u = "#AC52E0";
+        v = "#C952E0";
+        w = "#E052D6";
+        x = "#E052B7";
+        y = "#E05296";
+        z = "#E05273";
+      };
+
+  # Returns the host identifier color as a CSS hex string.
+  # Reads the active theme tint from config.nx.preferences.theme and the
+  # machine identifier from self. Call only from home/system context functions.
+  # Usage: helpers.hostColor config self
+  hostColor =
+    config: self:
+    let
+      tint = lib.attrByPath [ "nx" "preferences" "theme" "tint" ] null config;
+      identifier =
+        if self.user.isStandalone then
+          self.user.username
+        else
+          resolveFromHost self [ "hostname" ] self.user.username;
+      firstLetter = lib.toLower (builtins.substring 0 1 identifier);
+      colors = hostLetterColors tint;
+    in
+    colors.${firstLetter} or colors._;
+
   isModulesOnlyInput = inputName: builtins.elem inputName defs.modulesOnlyInputs;
 
   allModuleInputsToScan =
