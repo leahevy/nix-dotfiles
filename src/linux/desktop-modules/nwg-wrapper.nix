@@ -128,7 +128,11 @@ args@{
           else
             (if isWidescreen then 3440 * 4 / 10 else 1920 * 4 / 10);
         terminal = config.nx.preferences.desktop.programs.terminal;
-        highlightMainColor = config.nx.preferences.theme.colors.main.foregrounds.primary.html;
+        highlightMainColor =
+          if useHostBorderColor then
+            helpers.hostColor config self
+          else
+            config.nx.preferences.theme.colors.main.foregrounds.primary.html;
         highlightSecondColor = config.nx.preferences.theme.colors.main.foregrounds.emphasized.html;
         mainDisplay = self.host.displays.main or self.user.displays.main or null;
         displayArgs = lib.optionals (mainDisplay != null) [
