@@ -272,6 +272,11 @@ args@{
       type = lib.types.nullOr lib.types.str;
       default = null;
     };
+    useHostActiveColor = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Use the host identifier color as the active border color.";
+    };
     inactiveColor = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
@@ -1968,6 +1973,8 @@ args@{
         activeColor =
           if (self.options config).activeColor != null then
             (self.options config).activeColor
+          else if (self.options config).useHostActiveColor then
+            helpers.hostColor config self
           else
             theme.colors.main.foregrounds.primary.html;
         inactiveColor =
