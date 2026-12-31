@@ -25,7 +25,7 @@ args@{
       else
         null;
     package = pkgs.wayland-bongocat;
-    xOffset = 251;
+    xOffset = 665;
     catSize = 160;
     visibleFraction = 0.66;
   };
