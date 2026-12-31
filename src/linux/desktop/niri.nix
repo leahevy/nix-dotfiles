@@ -446,6 +446,7 @@ args@{
           installSystemSettings = true;
         };
         clipboard-persistence = true;
+        screen-border = true;
       };
     };
     common = {
