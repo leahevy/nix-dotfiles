@@ -960,9 +960,9 @@ args@{
             ${checkAutoUpgradeRunningScript}
             check_auto_upgrade_running
             ${networkWaitScript}
+            ${pkgs.borgbackup}/bin/borg break-lock || true
             ${borgConnectionCheckScript}
             ${pkgs.coreutils}/bin/rm -f /tmp/nx-force-backup
-            ${pkgs.borgbackup}/bin/borg break-lock || true
             if [[ $_uptime_seconds -gt 900 ]]; then
               ${logScript "info" "STARTED: System backup starting (startup wait skipped)"}
             else
