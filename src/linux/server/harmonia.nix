@@ -181,12 +181,17 @@ args@{
                     | ${pkgs.gnugrep}/bin/grep -q .; then
                   GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null \
                     ${pkgs.git}/bin/git -C "$_prefetch_tmpdir/nxcore" fetch origin "$BRANCH"
-                  GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null \
-                    ${pkgs.git}/bin/git -C "$_prefetch_tmpdir/nxcore" \
-                      -c user.name="nx-harmonia-prefetch" \
-                      -c user.email="nx-harmonia-prefetch@localhost" \
-                      merge --no-edit "origin/$BRANCH"
-                  ${pkgs.coreutils}/bin/echo "Merged branch '$BRANCH' into main for prefetch."
+                  if GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null \
+                      ${pkgs.git}/bin/git -C "$_prefetch_tmpdir/nxcore" \
+                        -c user.name="nx-harmonia-prefetch" \
+                        -c user.email="nx-harmonia-prefetch@localhost" \
+                        merge --no-edit "origin/$BRANCH"; then
+                    ${pkgs.coreutils}/bin/echo "Merged branch '$BRANCH' into main for prefetch."
+                  else
+                    ${pkgs.coreutils}/bin/echo "WARN: merge of '$BRANCH' conflicted, falling back to plain main."
+                    GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null \
+                      ${pkgs.git}/bin/git -C "$_prefetch_tmpdir/nxcore" merge --abort || true
+                  fi
                 else
                   ${pkgs.coreutils}/bin/echo "Branch '$BRANCH' not found, prefetching plain main."
                 fi
