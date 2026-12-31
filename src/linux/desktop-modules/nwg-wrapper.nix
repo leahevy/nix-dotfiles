@@ -29,6 +29,11 @@ args@{
       default = true;
       description = "Whether to draw a border around the overlay windows.";
     };
+    useHostBorderColor = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Use the host identifier color as the widget border color.";
+    };
     withBackground = lib.mkOption {
       type = lib.types.bool;
       default = true;
@@ -103,6 +108,7 @@ args@{
         withBackground,
         centerOffset,
         extraKeybindings,
+        useHostBorderColor,
         ...
       }:
       let
@@ -294,6 +300,20 @@ args@{
           in
           lib.concatStringsSep "\n" rows;
 
+        effectiveBorderColor =
+          if useHostBorderColor then
+            helpers.hostColor config self
+          else if config.nx.linux.desktop.niri.enable then
+            config.programs.niri.settings.layout.border.active.color
+          else
+            config.nx.preferences.theme.colors.separators.normal.html;
+
+        effectiveBorderWidth =
+          if config.nx.linux.desktop.niri.enable then
+            lib.max 1 (config.programs.niri.settings.layout.border.width / 2)
+          else
+            1;
+
         dateTimePosition = if personPosition == "right" then "right" else "left";
         dateTimeMarginArgs =
           if dateTimePosition == "left" then
@@ -434,10 +454,7 @@ args@{
                     "transparent"
                 };
                 border: ${
-                  if withBorder then
-                    "1px solid ${config.nx.preferences.theme.colors.separators.normal.html}"
-                  else
-                    "none"
+                  if withBorder then "${toString effectiveBorderWidth}px solid ${effectiveBorderColor}" else "none"
                 };
             }
 
@@ -467,10 +484,7 @@ args@{
                     "transparent"
                 };
                 border: ${
-                  if withBorder then
-                    "1px solid ${config.nx.preferences.theme.colors.separators.normal.html}"
-                  else
-                    "none"
+                  if withBorder then "${toString effectiveBorderWidth}px solid ${effectiveBorderColor}" else "none"
                 };
             }
 
