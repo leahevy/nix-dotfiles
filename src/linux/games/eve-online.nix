@@ -298,11 +298,11 @@ in
           binds = with config.lib.niri.actions; {
             "Mod+A" = {
               action = spawn "${eveCharCycleScript}";
-              hotkey-overlay.title = "EVE:Cycle Characters";
+              hotkey-overlay.title = "EVE:EVE: Cycle Characters";
             };
             "Mod+Shift+A" = {
               action = spawn-sh "${eveCharCycleScript} --launcher";
-              hotkey-overlay.title = "EVE:Launcher";
+              hotkey-overlay.title = "EVE:EVE: Launcher";
             };
           };
         };
