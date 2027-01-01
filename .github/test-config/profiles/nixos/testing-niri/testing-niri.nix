@@ -55,5 +55,27 @@
     };
 
     impermanence = true;
+
+    allowedUnfreePackages = [
+      "1password"
+      "1password-cli"
+    ];
+
+    profile.home =
+      args@{
+        lib,
+        pkgs,
+        funcs,
+        helpers,
+        defs,
+        self,
+        ...
+      }:
+      config: {
+        home.packages = [
+          pkgs._1password-gui
+          pkgs._1password-cli
+        ];
+      };
   };
 }

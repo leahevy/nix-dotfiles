@@ -23,6 +23,13 @@ args@{
     enableSSHAgent = true;
   };
 
+  assertions = [
+    {
+      assertion = !self.isEnabled || !(self.common.isModuleEnabled "passwords.one-password");
+      message = "common.passwords.bitwarden and common.passwords.one-password cannot both be enabled!";
+    }
+  ];
+
   module = {
     overlays = [
       (final: prev: {
