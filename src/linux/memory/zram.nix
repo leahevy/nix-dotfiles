@@ -24,12 +24,12 @@ args@{
     memoryPercent = lib.mkOption {
       type = lib.types.nullOr lib.types.int;
       default = null;
-      description = "Percentage of RAM to allocate for the zram swap device. Null derives it: 25 for desktop, 50 for server and managed.";
+      description = "Percentage of RAM to allocate for the zram swap device. Null derives it: 35 for desktop, 50 for server and managed.";
     };
     swappiness = lib.mkOption {
       type = lib.types.nullOr lib.types.int;
       default = null;
-      description = "vm.swappiness value. Null derives it: 10 for desktop, 60 for server and managed.";
+      description = "vm.swappiness value. Null derives it: 1 for desktop, 60 for server and managed.";
     };
   };
 
@@ -51,14 +51,14 @@ args@{
           else if isServer then
             60
           else
-            10;
+            1;
         resolvedMemoryPercent =
           if memoryPercent != null then
             memoryPercent
           else if isServer then
             50
           else
-            25;
+            35;
       in
       {
         assertions = [
